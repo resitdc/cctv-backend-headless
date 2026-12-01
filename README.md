@@ -27,7 +27,7 @@ npm run prod:start
 Base URL: `/api/v1`
 
 - `GET /api/v1/health` — Health check
-- `GET /api/v1/cctv/regions` — Daftar daerah yang tersedia (`bandung`, `jakarta`, dll.)
+- `GET /api/v1/cctv/regions` — Daftar daerah yang tersedia (`bandung`, `bandung-barat`, `jakarta`, `tangerang-kab`, dll.)
 - `GET /api/v1/cctv/:region` — Daftar kamera CCTV daerah tertentu
   - Query: `search`, `agency`, `page` (default `1`), `limit` (default `20`), `refresh` (`true|false`)
 - `GET /api/v1/cctv/:region/nearest` — Cari kamera terdekat dari koordinat
