@@ -1,0 +1,39 @@
+{
+  "name": "cctv-headless-backend",
+  "version": "1.0.0",
+  "description": "Modular headless backend for capturing screenshots and short clips from public CCTV streams across regions",
+  "main": "index.ts",
+  "scripts": {
+    "prod:start": "node dist/index.js",
+    "start": "ts-node -r tsconfig-paths/register dist/index.js",
+    "dev": "nodemon --watch src --watch index.ts --ext ts,json --exec \"ts-node -r tsconfig-paths/register index.ts\"",
+    "build": "tsc && tsc-alias",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "Express",
+    "TypeScript",
+    "CCTV",
+    "HLS",
+    "FFmpeg"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.13.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "joi": "^17.13.3",
+    "lru-cache": "^11.0.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.2",
+    "nodemon": "^3.1.9",
+    "ts-node": "^10.9.2",
+    "tsc-alias": "^1.8.16",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^5.7.2"
+  }
+}

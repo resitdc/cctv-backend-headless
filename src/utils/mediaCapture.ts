@@ -1,0 +1,224 @@
+import { spawn } from "child_process";
+import fs from "fs/promises";
+import os from "os";
+import path from "path";
+import crypto from "crypto";
+import { env } from "@config/env";
+import {
+  MediaCaptureOutput,
+  ScreenshotFormat,
+} from "@dataTypes/cctv.types";
+import { BadGatewayError, GatewayTimeoutError } from "./errors";
+
+export interface FfmpegCaptureParams {
+  streamUrl: string;
+  headers?: Record<string, string>;
+  timeoutMs?: number;
+}
+
+export interface FfmpegScreenshotParams extends FfmpegCaptureParams {
+  format?: ScreenshotFormat;
+  width?: number;
+}
+
+export interface FfmpegClipParams extends FfmpegCaptureParams {
+  durationSeconds?: number;
+  width?: number;
+}
+
+const SCREENSHOT_MIME_TYPES: Record<ScreenshotFormat, string> = {
+  jpeg: "image/jpeg",
+  png: "image/png",
+  webp: "image/webp",
+};
+
+const formatFfmpegHeaders = (headers?: Record<string, string>): string | null => {
+  if (!headers) return null;
+  const entries = Object.entries(headers).filter(([, value]) => Boolean(value));
+  if (entries.length === 0) return null;
+  return entries.map(([key, value]) => `${key}: ${value}`).join("\r\n") + "\r\n";
+};
+
+const isHlsStream = (streamUrl: string): boolean => {
+  return /\.m3u8?(\?.*)?$/i.test(streamUrl);
+};
+
+const runFfmpeg = (args: string[], timeoutMs: number): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    const child = spawn(env.ffmpegPath, args, {
+      stdio: ["ignore", "ignore", "pipe"],
+    });
+
+    let stderr = "";
+    let timedOut = false;
+
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGKILL");
+    }, timeoutMs);
+
+    child.stderr.on("data", (chunk: Buffer) => {
+      if (stderr.length < 4096) {
+        stderr += chunk.toString("utf8");
+      }
+    });
+
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      reject(new BadGatewayError(`Failed to execute ffmpeg: ${err.message}`));
+    });
+
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      if (timedOut) {
+        return reject(
+          new GatewayTimeoutError(
+            `Stream capture timed out after ${timeoutMs}ms`
+          )
+        );
+      }
+      if (code !== 0) {
+        const detail = stderr.trim().split("\n").slice(-3).join(" | ");
+        return reject(
+          new BadGatewayError(
+            `Failed to capture stream (ffmpeg exit ${code})${detail ? `: ${detail}` : ""}`
+          )
+        );
+      }
+      resolve();
+    });
+  });
+};
+
+const withTempFile = async <T>(
+  extension: string,
+  fn: (outputPath: string) => Promise<T>
+): Promise<T> => {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), "cctv-capture-"));
+  const outputPath = path.join(
+    tmpDir,
+    `${crypto.randomUUID()}.${extension}`
+  );
+  try {
+    return await fn(outputPath);
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true }).catch(() => undefined);
+  }
+};
+
+const buildInputArgs = (
+  streamUrl: string,
+  headers?: Record<string, string>,
+  timeoutMs: number = env.captureTimeoutMs
+): string[] => {
+  const args: string[] = ["-y", "-loglevel", "error"];
+  const formattedHeaders = formatFfmpegHeaders(headers);
+
+  if (formattedHeaders) {
+    args.push("-headers", formattedHeaders);
+  }
+
+  // Network I/O timeout in microseconds so dead sockets fail fast instead of hanging.
+  const rwTimeoutUs = Math.max(5000, Math.floor(timeoutMs * 0.8)) * 1000;
+  args.push("-rw_timeout", String(rwTimeoutUs));
+
+  if (isHlsStream(streamUrl)) {
+    // Allow .hls.fmp4 / fragmented MP4 HLS segments and jump to the newest live segment.
+    args.push("-allowed_extensions", "ALL", "-extension_picky", "0");
+    args.push("-live_start_index", "-1");
+  }
+
+  args.push("-i", streamUrl);
+  return args;
+};
+
+/**
+ * Captures a single live frame from a CCTV stream as an image buffer.
+ */
+export const captureStreamScreenshot = async ({
+  streamUrl,
+  headers,
+  format = "jpeg",
+  width,
+  timeoutMs = env.captureTimeoutMs,
+}: FfmpegScreenshotParams): Promise<MediaCaptureOutput> => {
+  const ext = format === "jpeg" ? "jpg" : format;
+
+  return withTempFile(ext, async (outputPath) => {
+    const args = buildInputArgs(streamUrl, headers, timeoutMs);
+
+    if (width) {
+      args.push("-vf", `scale=${width}:-2`);
+    }
+
+    args.push("-frames:v", "1");
+
+    if (format === "jpeg") {
+      args.push("-q:v", "2");
+    } else if (format === "webp") {
+      args.push("-quality", "85");
+    }
+
+    args.push(outputPath);
+
+    await runFfmpeg(args, timeoutMs);
+    const buffer = await fs.readFile(outputPath);
+
+    return {
+      buffer,
+      mimeType: SCREENSHOT_MIME_TYPES[format],
+      extension: ext,
+      sizeBytes: buffer.length,
+      capturedAt: new Date().toISOString(),
+    };
+  });
+};
+
+/**
+ * Captures a short live MP4 video clip (default 4 seconds) from a CCTV stream.
+ */
+export const captureStreamClip = async ({
+  streamUrl,
+  headers,
+  durationSeconds = env.defaultClipDurationSeconds,
+  width,
+  timeoutMs = env.captureTimeoutMs,
+}: FfmpegClipParams): Promise<MediaCaptureOutput> => {
+  return withTempFile("mp4", async (outputPath) => {
+    const args = buildInputArgs(streamUrl, headers, timeoutMs);
+
+    if (width) {
+      args.push("-vf", `scale=${width}:-2`);
+    } else {
+      // Ensure even dimensions for yuv420p H.264 compatibility across heterogeneous cameras.
+      args.push("-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2");
+    }
+
+    args.push(
+      "-t",
+      String(durationSeconds),
+      "-c:v",
+      "libx264",
+      "-preset",
+      "ultrafast",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
+      "-an",
+      outputPath
+    );
+
+    await runFfmpeg(args, timeoutMs);
+    const buffer = await fs.readFile(outputPath);
+
+    return {
+      buffer,
+      mimeType: "video/mp4",
+      extension: "mp4",
+      sizeBytes: buffer.length,
+      capturedAt: new Date().toISOString(),
+      durationSeconds,
+    };
+  });
+};
