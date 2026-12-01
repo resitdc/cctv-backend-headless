@@ -2,16 +2,25 @@ import { RegionInfo } from "@dataTypes/cctv.types";
 import { NotFoundError } from "@utils/errors";
 import { IRegionProvider } from "./base/RegionProvider.interface";
 import bandungRegionService from "./bandung";
+import bandungBaratRegionService from "./bandung-barat";
 import jakartaRegionService from "./jakarta";
+import tangerangKabRegionService from "./tangerang-kab";
 
 const providers: IRegionProvider[] = [
   bandungRegionService,
+  bandungBaratRegionService,
   jakartaRegionService,
+  tangerangKabRegionService,
 ];
 
 const providerMap = new Map<string, IRegionProvider>(
   providers.map((provider) => [provider.regionCode.toLowerCase(), provider])
 );
+
+// Convenience aliases for region URLs while keeping canonical listRegions() clean.
+providerMap.set("kabupaten-bandung-barat", bandungBaratRegionService);
+providerMap.set("kbb", bandungBaratRegionService);
+providerMap.set("kabupaten-tangerang", tangerangKabRegionService);
 
 export const getRegionProvider = (regionCode: string): IRegionProvider => {
   const normalized = regionCode.trim().toLowerCase();

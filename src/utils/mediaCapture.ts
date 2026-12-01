@@ -109,7 +109,8 @@ const withTempFile = async <T>(
 const buildInputArgs = (
   streamUrl: string,
   headers?: Record<string, string>,
-  timeoutMs: number = env.captureTimeoutMs
+  timeoutMs: number = env.captureTimeoutMs,
+  liveStartIndex: number = -1
 ): string[] => {
   const args: string[] = ["-y", "-loglevel", "error"];
   const formattedHeaders = formatFfmpegHeaders(headers);
@@ -123,9 +124,9 @@ const buildInputArgs = (
   args.push("-rw_timeout", String(rwTimeoutUs));
 
   if (isHlsStream(streamUrl)) {
-    // Allow .hls.fmp4 / fragmented MP4 HLS segments and jump to the newest live segment.
+    // Allow .hls.fmp4 / fragmented MP4 HLS segments and jump near the live edge.
     args.push("-allowed_extensions", "ALL", "-extension_picky", "0");
-    args.push("-live_start_index", "-1");
+    args.push("-live_start_index", String(liveStartIndex));
   }
 
   args.push("-i", streamUrl);
@@ -185,7 +186,7 @@ export const captureStreamClip = async ({
   timeoutMs = env.captureTimeoutMs,
 }: FfmpegClipParams): Promise<MediaCaptureOutput> => {
   return withTempFile("mp4", async (outputPath) => {
-    const args = buildInputArgs(streamUrl, headers, timeoutMs);
+    const args = buildInputArgs(streamUrl, headers, timeoutMs, -2);
 
     if (width) {
       args.push("-vf", `scale=${width}:-2`);
