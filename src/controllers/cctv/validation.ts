@@ -1,5 +1,5 @@
 import Joi from "joi";
-import { env } from "@config/env";
+import { getSettings } from "@config/settings";
 
 export const regionParamSchema = Joi.object({
   region: Joi.string()
@@ -25,7 +25,11 @@ export const listCamerasQuerySchema = Joi.object({
   page: Joi.number().integer().min(1).default(1).label("Page"),
   search: Joi.string().trim().allow("").optional().label("Search"),
   agency: Joi.string().trim().allow("").optional().label("Agency"),
-  refresh: Joi.boolean().truthy("true", "1").falsy("false", "0").default(false).label("Refresh"),
+  refresh: Joi.boolean()
+    .truthy("true", "1")
+    .falsy("false", "0")
+    .default(false)
+    .label("Refresh"),
 });
 
 export const nearestCamerasQuerySchema = Joi.object({
@@ -33,13 +37,17 @@ export const nearestCamerasQuerySchema = Joi.object({
   lng: Joi.number().min(-180).max(180).required().label("Longitude"),
   limit: Joi.number().integer().min(1).max(50).default(5).label("Limit"),
   search: Joi.string().trim().allow("").optional().label("Search"),
-  refresh: Joi.boolean().truthy("true", "1").falsy("false", "0").default(false).label("Refresh"),
+  refresh: Joi.boolean()
+    .truthy("true", "1")
+    .falsy("false", "0")
+    .default(false)
+    .label("Refresh"),
 });
 
 export const captureScreenshotQuerySchema = Joi.object({
   format: Joi.string()
     .valid("jpeg", "png", "webp")
-    .default("jpeg")
+    .optional()
     .label("Image format"),
   width: Joi.number().integer().min(160).max(3840).optional().label("Width"),
   output: Joi.string()
@@ -52,8 +60,16 @@ export const captureClipQuerySchema = Joi.object({
   duration: Joi.number()
     .integer()
     .min(1)
-    .max(env.maxClipDurationSeconds)
-    .default(env.defaultClipDurationSeconds)
+    .custom((value, helpers) => {
+      const maxSeconds = getSettings().capture.maxClipDurationSeconds;
+      if (value > maxSeconds) {
+        return helpers.message({
+          custom: `Duration (seconds) must be less than or equal to ${maxSeconds}`,
+        });
+      }
+      return value;
+    })
+    .optional()
     .label("Duration (seconds)"),
   width: Joi.number().integer().min(160).max(3840).optional().label("Width"),
   output: Joi.string()

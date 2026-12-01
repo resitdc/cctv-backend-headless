@@ -1,5 +1,6 @@
 import axios from "axios";
 import cctvListCache from "@cache/cctvList.cache";
+import { getSettings } from "@config/settings";
 import {
   CctvCamera,
   ClipOptions,
@@ -44,7 +45,7 @@ export class JakartaRegionService implements IRegionProvider {
     const response = await axios.get<JakCctvApiResponse>(JAKARTA_API_URL, {
       params: { q: "", page },
       headers: JAKARTA_API_HEADERS,
-      timeout: 15000,
+      timeout: getSettings().upstream.requestTimeoutMs,
     });
 
     if (!response.data || typeof response.data.cards !== "string") {
