@@ -22,6 +22,17 @@ npm run build
 npm run prod:start
 ```
 
+## Konfigurasi (`settings.json`)
+
+Pengaturan cache, timeout, dan default capture disimpan dalam bahasa Inggris di `settings.json` (otomatis terbaca ulang saat diubah tanpa perlu restart server):
+
+- `cache.enabled`: aktifkan/nonaktifkan cache lokal
+- `cache.directory`: lokasi folder cache JSON per daerah (default `./cache`)
+- `cache.defaultTtlDays`: lama penyimpanan cache default dalam hari (default `7`)
+- `cache.regionTtlDays`: override durasi cache per daerah dalam hari
+- `capture.timeoutMs`, `capture.defaultScreenshotFormat`, `capture.defaultClipDurationSeconds`, `capture.maxClipDurationSeconds`
+- `upstream.requestTimeoutMs`: timeout request HTTP ke sumber CCTV daerah
+
 ## Endpoint API (Unified untuk Semua Daerah)
 
 Base URL: `/api/v1`

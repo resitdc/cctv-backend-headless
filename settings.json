@@ -1,0 +1,27 @@
+{
+  "cache": {
+    "enabled": true,
+    "directory": "./cache",
+    "defaultTtlDays": 7,
+    "maxMemoryEntries": 100,
+    "regionTtlDays": {
+      "bandung": 7,
+      "bandung-barat": 7,
+      "bogor": 7,
+      "jakarta": 7,
+      "tangerang-kab": 7
+    }
+  },
+  "capture": {
+    "ffmpegPath": "ffmpeg",
+    "timeoutMs": 25000,
+    "defaultScreenshotFormat": "jpeg",
+    "defaultClipDurationSeconds": 4,
+    "maxClipDurationSeconds": 15,
+    "hlsLiveStartIndexScreenshot": -1,
+    "hlsLiveStartIndexClip": -2
+  },
+  "upstream": {
+    "requestTimeoutMs": 15000
+  }
+}

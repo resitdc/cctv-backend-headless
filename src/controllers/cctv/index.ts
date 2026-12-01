@@ -7,7 +7,7 @@ import {
   ScreenshotFormat,
 } from "@dataTypes/cctv.types";
 import { successListResponse, successResponse } from "@utils/response";
-import { env } from "@config/env";
+import { getSettings } from "@config/settings";
 
 const parseBoolean = (value: unknown): boolean => {
   return value === true || value === "true" || value === "1";
@@ -160,7 +160,8 @@ export const captureScreenshot = async (
   try {
     const { region, cameraId } = req.params;
     const query = req.query as Record<string, any>;
-    const format = (query.format || "jpeg") as ScreenshotFormat;
+    const format = (query.format ||
+      getSettings().capture.defaultScreenshotFormat) as ScreenshotFormat;
     const width = query.width ? parseInt(query.width, 10) : undefined;
     const output = (query.output || "binary") as CaptureOutputMode;
 
@@ -191,7 +192,8 @@ export const captureClip = async (
     const { region, cameraId } = req.params;
     const query = req.query as Record<string, any>;
     const durationSeconds =
-      parseInt(query.duration, 10) || env.defaultClipDurationSeconds;
+      parseInt(query.duration, 10) ||
+      getSettings().capture.defaultClipDurationSeconds;
     const width = query.width ? parseInt(query.width, 10) : undefined;
     const output = (query.output || "binary") as CaptureOutputMode;
 

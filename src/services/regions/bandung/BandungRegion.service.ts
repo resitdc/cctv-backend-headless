@@ -1,5 +1,6 @@
 import axios from "axios";
 import cctvListCache from "@cache/cctvList.cache";
+import { getSettings } from "@config/settings";
 import {
   CctvCamera,
   ClipOptions,
@@ -47,7 +48,7 @@ export class BandungRegionService implements IRegionProvider {
             BANDUNG_API_URL,
             {
               headers: BANDUNG_API_HEADERS,
-              timeout: 15000,
+              timeout: getSettings().upstream.requestTimeoutMs,
             }
           );
 

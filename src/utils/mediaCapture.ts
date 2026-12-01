@@ -3,7 +3,7 @@ import fs from "fs/promises";
 import os from "os";
 import path from "path";
 import crypto from "crypto";
-import { env } from "@config/env";
+import { getSettings } from "@config/settings";
 import {
   MediaCaptureOutput,
   ScreenshotFormat,
@@ -45,7 +45,7 @@ const isHlsStream = (streamUrl: string): boolean => {
 
 const runFfmpeg = (args: string[], timeoutMs: number): Promise<void> => {
   return new Promise((resolve, reject) => {
-    const child = spawn(env.ffmpegPath, args, {
+    const child = spawn(getSettings().capture.ffmpegPath, args, {
       stdio: ["ignore", "ignore", "pipe"],
     });
 
@@ -109,8 +109,8 @@ const withTempFile = async <T>(
 const buildInputArgs = (
   streamUrl: string,
   headers?: Record<string, string>,
-  timeoutMs: number = env.captureTimeoutMs,
-  liveStartIndex: number = -1
+  timeoutMs: number = getSettings().capture.timeoutMs,
+  liveStartIndex: number = getSettings().capture.hlsLiveStartIndexScreenshot
 ): string[] => {
   const args: string[] = ["-y", "-loglevel", "error"];
   const formattedHeaders = formatFfmpegHeaders(headers);
@@ -139,14 +139,15 @@ const buildInputArgs = (
 export const captureStreamScreenshot = async ({
   streamUrl,
   headers,
-  format = "jpeg",
+  format = getSettings().capture.defaultScreenshotFormat,
   width,
-  timeoutMs = env.captureTimeoutMs,
+  timeoutMs = getSettings().capture.timeoutMs,
 }: FfmpegScreenshotParams): Promise<MediaCaptureOutput> => {
   const ext = format === "jpeg" ? "jpg" : format;
+  const liveStartIndex = getSettings().capture.hlsLiveStartIndexScreenshot;
 
   return withTempFile(ext, async (outputPath) => {
-    const args = buildInputArgs(streamUrl, headers, timeoutMs);
+    const args = buildInputArgs(streamUrl, headers, timeoutMs, liveStartIndex);
 
     if (width) {
       args.push("-vf", `scale=${width}:-2`);
@@ -181,12 +182,14 @@ export const captureStreamScreenshot = async ({
 export const captureStreamClip = async ({
   streamUrl,
   headers,
-  durationSeconds = env.defaultClipDurationSeconds,
+  durationSeconds = getSettings().capture.defaultClipDurationSeconds,
   width,
-  timeoutMs = env.captureTimeoutMs,
+  timeoutMs = getSettings().capture.timeoutMs,
 }: FfmpegClipParams): Promise<MediaCaptureOutput> => {
+  const liveStartIndex = getSettings().capture.hlsLiveStartIndexClip;
+
   return withTempFile("mp4", async (outputPath) => {
-    const args = buildInputArgs(streamUrl, headers, timeoutMs, -2);
+    const args = buildInputArgs(streamUrl, headers, timeoutMs, liveStartIndex);
 
     if (width) {
       args.push("-vf", `scale=${width}:-2`);

@@ -1,5 +1,6 @@
 import axios from "axios";
 import cctvListCache from "@cache/cctvList.cache";
+import { getSettings } from "@config/settings";
 import {
   CctvCamera,
   ClipOptions,
@@ -54,7 +55,7 @@ export class BogorRegionService implements IRegionProvider {
           const response = await axios.get<string>(BOGOR_SOURCE_PAGE_URL, {
             headers: BOGOR_PAGE_HEADERS,
             responseType: "text",
-            timeout: 15000,
+            timeout: getSettings().upstream.requestTimeoutMs,
           });
 
           if (typeof response.data !== "string") {
@@ -103,7 +104,7 @@ export class BogorRegionService implements IRegionProvider {
             Referer: BOGOR_SOURCE_PAGE_URL,
           },
           responseType: "text",
-          timeout: 15000,
+          timeout: getSettings().upstream.requestTimeoutMs,
         });
 
         if (typeof response.data !== "string") {
