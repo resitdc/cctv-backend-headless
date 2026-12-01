@@ -3,12 +3,14 @@ import { NotFoundError } from "@utils/errors";
 import { IRegionProvider } from "./base/RegionProvider.interface";
 import bandungRegionService from "./bandung";
 import bandungBaratRegionService from "./bandung-barat";
+import bogorRegionService from "./bogor";
 import jakartaRegionService from "./jakarta";
 import tangerangKabRegionService from "./tangerang-kab";
 
 const providers: IRegionProvider[] = [
   bandungRegionService,
   bandungBaratRegionService,
+  bogorRegionService,
   jakartaRegionService,
   tangerangKabRegionService,
 ];
@@ -20,6 +22,7 @@ const providerMap = new Map<string, IRegionProvider>(
 // Convenience aliases for region URLs while keeping canonical listRegions() clean.
 providerMap.set("kabupaten-bandung-barat", bandungBaratRegionService);
 providerMap.set("kbb", bandungBaratRegionService);
+providerMap.set("kota-bogor", bogorRegionService);
 providerMap.set("kabupaten-tangerang", tangerangKabRegionService);
 
 export const getRegionProvider = (regionCode: string): IRegionProvider => {
