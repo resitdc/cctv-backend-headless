@@ -5,6 +5,7 @@ import bandungRegionService from "./bandung";
 import bandungBaratRegionService from "./bandung-barat";
 import bogorRegionService from "./bogor";
 import jakartaRegionService from "./jakarta";
+import sumedangRegionService from "./sumedang";
 import tangerangKabRegionService from "./tangerang-kab";
 import tasikmalayaRegionService from "./tasikmalaya";
 import tasikmalayaKabRegionService from "./tasikmalaya-kab";
@@ -14,6 +15,7 @@ const providers: IRegionProvider[] = [
   bandungBaratRegionService,
   bogorRegionService,
   jakartaRegionService,
+  sumedangRegionService,
   tangerangKabRegionService,
   tasikmalayaRegionService,
   tasikmalayaKabRegionService,
@@ -27,6 +29,7 @@ const providerMap = new Map<string, IRegionProvider>(
 providerMap.set("kabupaten-bandung-barat", bandungBaratRegionService);
 providerMap.set("kbb", bandungBaratRegionService);
 providerMap.set("kota-bogor", bogorRegionService);
+providerMap.set("kabupaten-sumedang", sumedangRegionService);
 providerMap.set("kabupaten-tangerang", tangerangKabRegionService);
 providerMap.set("kota-tasikmalaya", tasikmalayaRegionService);
 providerMap.set("tasik", tasikmalayaRegionService);
