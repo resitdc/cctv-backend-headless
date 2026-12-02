@@ -1,13 +1,19 @@
 # CCTV Headless Backend
 
-Backend Express + TypeScript modular untuk mengambil **screenshot** atau **cuplikan video 4 detik** dari stream CCTV publik secara headless (siap dipakai untuk fitur tanya jawab kondisi lalu lintas/cuaca berbasis AI vision seperti *"lagi macet tidak?"* atau *"lagi hujan tidak?"*).
+Modular Express + TypeScript headless backend for capturing **live screenshots** and **short video clips (default 4 seconds)** from public municipal CCTV HLS streams across multiple Indonesian regions. Built for downstream multimodal AI vision workflows (e.g., answering *"Is there traffic congestion?"* or *"Is it raining?"*) as well as direct media delivery.
 
-## Prasyarat
+---
 
-- Node.js >= 20
-- `ffmpeg` terpasang di system PATH (atau set `FFMPEG_PATH` di `.env`)
+## Prerequisites
 
-## Menjalankan Server
+- **Node.js** `>= 20`
+- **FFmpeg** installed and available in system `PATH` (or configured via `capture.ffmpegPath` in `settings.json` / `FFMPEG_PATH` env var)
+
+---
+
+## Getting Started
+
+Install dependencies and start the development server:
 
 ```bash
 npm install
@@ -15,51 +21,189 @@ cp .env.example .env
 npm run dev
 ```
 
-Build & start produksi:
+Typecheck, build, and run in production mode:
 
 ```bash
+npm run typecheck
 npm run build
 npm run prod:start
 ```
 
-## Konfigurasi (`settings.json`)
+---
 
-Pengaturan cache, timeout, dan default capture disimpan dalam bahasa Inggris di `settings.json` (otomatis terbaca ulang saat diubah tanpa perlu restart server):
+## Supported Regions & Accessible CCTVs
 
-- `cache.enabled`: aktifkan/nonaktifkan cache lokal
-- `cache.directory`: lokasi folder cache JSON per daerah (default `./cache`)
-- `cache.defaultTtlDays`: lama penyimpanan cache default dalam hari (default `7`)
-- `cache.regionTtlDays`: override durasi cache per daerah dalam hari
-- `capture.timeoutMs`, `capture.defaultScreenshotFormat`, `capture.defaultClipDurationSeconds`, `capture.maxClipDurationSeconds`
-- `upstream.requestTimeoutMs`: timeout request HTTP ke sumber CCTV daerah
+All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/...`), while each region's upstream integration, headers, and stream resolution logic live in an isolated module under `src/services/regions/<region>/`.
 
-## Endpoint API (Unified untuk Semua Daerah)
+| Region Code | URL Aliases | Region Name | Source | Cameras | Coordinates (`/nearest`) | Upstream Strategy |
+| --- | --- | --- | --- | ---: | --- | --- |
+| `bandung` | — | Kota Bandung | [pelindung.bandung.go.id](https://pelindung.bandung.go.id/) | 436 | Yes (435) | JSON API (`/api/cek`) + HLS `.m3u8` |
+| `bandung-barat` | `kabupaten-bandung-barat`, `kbb` | Kabupaten Bandung Barat | [atcs.bandungbaratkab.go.id](https://atcs.bandungbaratkab.go.id/) | 58 | Yes (58) | JSON API (`/get-cctv`) + UrbanAccess `/memfs/*.m3u8` |
+| `bogor` | `kota-bogor` | Kota Bogor | [bsw.kotabogor.go.id/cctv](https://bsw.kotabogor.go.id/cctv) | 128 | No | Server-rendered HTML list + lazy detail `/cctv/{id}/detail` resolution |
+| `jakarta` | — | DKI Jakarta | [jakcctv.jakarta.go.id](https://jakcctv.jakarta.go.id/) | 52 | No | Paginated HTML cards (`/publik/data`) + fMP4 HLS (`/index.fmp4.m3u8`) |
+| `sumedang` | `kabupaten-sumedang` | Kabupaten Sumedang | [atcs.sumedangkab.go.id/cctv](https://atcs.sumedangkab.go.id/cctv) | 39 | Yes (39) | REST API (`/api/v1/public/cameras`) + standby playlist or on-demand `stream-sessions` with `atcs_public` cookie |
+| `tangerang-kab` | `kabupaten-tangerang` | Kabupaten Tangerang | [cctv-dishub.tangerangkab.go.id/cctv-map](https://cctv-dishub.tangerangkab.go.id/cctv-map) | 30 | Yes (30) | Server-rendered `leafletMap()` / Livewire JSON + HLS `.m3u8` |
+| `tasikmalaya` | `kota-tasikmalaya`, `tasik` | Kota Tasikmalaya | [atcs.tasikmalayakota.go.id](https://atcs.tasikmalayakota.go.id/) | 20 | Yes (20) | Server-rendered `var cctv` JSON (Kota + Nasional combined) + HLS `.m3u8` |
+| `tasikmalaya-kab` | `kabupaten-tasikmalaya`, `tasik-kab` | Kabupaten Tasikmalaya | [cctv.tasikmalayakab.go.id](https://cctv.tasikmalayakab.go.id/) | 11 | Yes (7) | Server-rendered Inertia.js `props.cameras` + `/hls/{mediamtx_path}/index.m3u8` |
+
+Total across all 8 regions: **774 cameras** (656 with coordinates; availability of individual streams depends on each municipality's upstream camera status).
+
+> [!NOTE]
+> Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.
+
+---
+
+## Configuration (`settings.json` & `.env`)
+
+Application-level tuning lives in [settings.json](settings.json) and is automatically reloaded whenever the file modification time changes (no server restart required):
+
+```json
+{
+  "cache": {
+    "enabled": true,
+    "directory": "./cache",
+    "defaultTtlDays": 7,
+    "maxMemoryEntries": 100,
+    "regionTtlDays": {
+      "bandung": 7,
+      "bandung-barat": 7,
+      "bogor": 7,
+      "jakarta": 7,
+      "sumedang": 7,
+      "tangerang-kab": 7,
+      "tasikmalaya": 7,
+      "tasikmalaya-kab": 7
+    }
+  },
+  "capture": {
+    "ffmpegPath": "ffmpeg",
+    "timeoutMs": 25000,
+    "defaultScreenshotFormat": "jpeg",
+    "defaultClipDurationSeconds": 4,
+    "maxClipDurationSeconds": 15,
+    "hlsLiveStartIndexScreenshot": -1,
+    "hlsLiveStartIndexClip": -2
+  },
+  "upstream": {
+    "requestTimeoutMs": 15000
+  }
+}
+```
+
+### Settings Reference
+
+- **`cache.enabled`**: Enable or disable local camera list caching.
+- **`cache.directory`**: Directory where per-region `<region>.json` cache files are persisted (default `./cache`).
+- **`cache.defaultTtlDays`**: Default retention period in days for cached region camera lists (default `7`).
+- **`cache.regionTtlDays`**: Per-region TTL overrides in days.
+- **`capture.ffmpegPath`**: Path or binary name for `ffmpeg`.
+- **`capture.timeoutMs`**: Hard timeout in milliseconds for `ffmpeg` capture execution.
+- **`capture.defaultScreenshotFormat`**: Default image format (`jpeg`, `png`, or `webp`).
+- **`capture.defaultClipDurationSeconds`**: Default video clip length in seconds (`4`).
+- **`capture.maxClipDurationSeconds`**: Maximum allowed `duration` query value (`15`).
+- **`capture.hlsLiveStartIndexScreenshot` / `hlsLiveStartIndexClip`**: HLS segment offset from the live edge (`-1` for newest frame, `-2` for buffered clip continuity).
+- **`upstream.requestTimeoutMs`**: HTTP timeout in milliseconds when fetching upstream camera directories.
+
+Infrastructure environment variables in `.env`:
+
+- `PORT`: HTTP server port (default `3000`)
+- `CORS_ORIGINS`: Comma-separated allowed origins (leave empty to allow all origins)
+- `SETTINGS_PATH`: Path to `settings.json` (default `./settings.json`)
+
+---
+
+## API Endpoints
 
 Base URL: `/api/v1`
 
-- `GET /api/v1/health` — Health check
-- `GET /api/v1/cctv/regions` — Daftar daerah yang tersedia (`bandung`, `bandung-barat`, `bogor`, `jakarta`, `sumedang`, `tangerang-kab`, `tasikmalaya`, `tasikmalaya-kab`, dll.)
-- `GET /api/v1/cctv/:region` — Daftar kamera CCTV daerah tertentu
-  - Query: `search`, `agency`, `page` (default `1`), `limit` (default `20`), `refresh` (`true|false`)
-- `GET /api/v1/cctv/:region/nearest` — Cari kamera terdekat dari koordinat
-  - Query: `lat` (wajib), `lng` (wajib), `limit` (default `5`), `search`, `refresh`
-- `GET /api/v1/cctv/:region/:cameraId` — Detail kamera CCTV
-- `GET /api/v1/cctv/:region/:cameraId/screenshot` — Ambil screenshot live dari kamera
-  - Query:
-    - `format`: `jpeg` (default) | `png` | `webp`
-    - `width`: lebar resize opsional (px, `160..3840`)
-    - `output`: `binary` (default, langsung file gambar) | `base64` / `json` (JSON format `en-backend-erp` berisi `base64` & `dataUri`)
-- `GET /api/v1/cctv/:region/:cameraId/clip` — Ambil cuplikan video live (default `4` detik)
-  - Query:
-    - `duration`: durasi detik (`1..15`, default `4`)
-    - `width`: lebar resize opsional (px, `160..3840`)
-    - `output`: `binary` (default, langsung file `video/mp4`) | `base64` / `json` (JSON format `en-backend-erp` berisi `base64` & `dataUri`)
+### 1. Health Check
+- **`GET /api/v1/health`**
+  Returns server status and current ISO timestamp.
 
-## Cara Menambah Daerah Baru (Modular)
+### 2. List Supported Regions
+- **`GET /api/v1/cctv/regions`**
+  Returns all registered region codes, display names, and source URLs.
 
-Setiap daerah memiliki folder terpisah di `src/services/regions/<nama-daerah>/`:
+### 3. List Cameras in a Region
+- **`GET /api/v1/cctv/:region`**
+  - Query parameters:
+    - `search` *(string, optional)*: Filter by camera name, ID, or agency (case-insensitive)
+    - `agency` *(string, optional)*: Exact agency filter (case-insensitive)
+    - `page` *(number, default `1`)*: Page number
+    - `limit` *(number, `1..500`, default `20`)*: Items per page
+    - `refresh` *(boolean, default `false`)*: Bypass local 7-day cache and re-fetch upstream
 
-1. Buat folder `src/services/regions/<daerah>/` (contoh: `bandung/`).
-2. Implementasikan `IRegionProvider` dari `src/services/regions/base/RegionProvider.interface.ts`.
-3. Daftarkan provider di `src/services/regions/registry.ts`.
-4. Endpoint `/api/v1/cctv/<daerah>/...` otomatis aktif tanpa mengubah controller atau route.
+### 4. Find Nearest Cameras by Coordinates
+- **`GET /api/v1/cctv/:region/nearest`**
+  - Query parameters:
+    - `lat` *(number, required)*: Latitude (`-90..90`)
+    - `lng` *(number, required)*: Longitude (`-180..180`)
+    - `limit` *(number, `1..50`, default `5`)*: Maximum results sorted by Haversine distance (`distanceKm`)
+    - `search` *(string, optional)*: Filter by camera name
+    - `refresh` *(boolean, default `false`)*: Force refresh camera cache
+
+### 5. Get Camera Detail
+- **`GET /api/v1/cctv/:region/:cameraId`**
+  Returns normalized camera metadata (`id`, `region`, `name`, `lat`, `lng`, `streamUrl`, `sourcePageUrl`, `agency`, `raw`).
+  For regions using lazy detail resolution (`bogor`), this also resolves and caches the camera's `.m3u8` URL.
+
+### 6. Capture Live Screenshot
+- **`GET /api/v1/cctv/:region/:cameraId/screenshot`**
+  - Query parameters:
+    - `format` *(`jpeg` | `png` | `webp`, default `jpeg`)*
+    - `width` *(number, `160..3840`, optional)*: Resize width while preserving aspect ratio
+    - `output` *(`binary` | `base64` | `json`, default `binary`)*:
+      - `binary`: Returns raw image bytes (`image/jpeg`, `image/png`, or `image/webp`) with metadata headers (`X-Camera-Id`, `X-Camera-Region`, `X-Captured-At`).
+      - `base64` / `json`: Returns standard JSON envelope (`{ success, message, results }`) containing camera metadata, `mimeType`, `extension`, `sizeBytes`, `capturedAt`, `base64`, and `dataUri`.
+
+### 7. Capture Live Video Clip
+- **`GET /api/v1/cctv/:region/:cameraId/clip`**
+  - Query parameters:
+    - `duration` *(number, `1..maxClipDurationSeconds`, default `4`)*: Clip duration in seconds
+    - `width` *(number, `160..3840`, optional)*: Resize width while preserving aspect ratio
+    - `output` *(`binary` | `base64` | `json`, default `binary`)*:
+      - `binary`: Returns raw `video/mp4` bytes (`H.264`, `yuv420p`, `+faststart`) with `X-Clip-Duration` header.
+      - `base64` / `json`: Returns standard JSON envelope containing `base64`, `dataUri`, `durationSeconds`, and camera metadata.
+
+---
+
+## Example Requests
+
+```bash
+# List available regions
+curl http://localhost:3000/api/v1/cctv/regions
+
+# Search cameras in Bandung
+curl "http://localhost:3000/api/v1/cctv/bandung?search=braga&limit=5"
+
+# Find nearest cameras in Sumedang
+curl "http://localhost:3000/api/v1/cctv/sumedang/nearest?lat=-6.848&lng=107.927&limit=3"
+
+# Save a live JPEG screenshot directly
+curl -o frame.jpg "http://localhost:3000/api/v1/cctv/jakarta/502045_JKP_POLDA_JPO-JL.-GATOT-SUBROTO-7_CCTV-01/screenshot"
+
+# Get a live screenshot as JSON + base64 (ready for AI vision APIs)
+curl "http://localhost:3000/api/v1/cctv/tasikmalaya/4/screenshot?output=base64"
+
+# Capture a 4-second MP4 clip
+curl -o clip.mp4 "http://localhost:3000/api/v1/cctv/bandung-barat/9512d5e6-2424-44f0-869a-4026ea91b2ed/clip?duration=4"
+```
+
+---
+
+## Architecture & Adding a New Region
+
+This codebase follows a 3-layer Express + TypeScript architecture paired with modular region providers:
+
+1. **Routes** (`src/routes/v1/cctv/index.ts`) — Mounts endpoints and attaches Joi validation middleware (`validateParams`, `validateQuery`).
+2. **Validation & Controllers** (`src/controllers/cctv/`) — Validates inputs and delegates to `CctvService`, returning standardized `successResponse` / `successListResponse` JSON or raw media buffers.
+3. **Service Layer** (`src/services/cctv/Cctv.service.ts`) — Routes requests to the appropriate region provider and handles filtering, pagination, and Haversine distance sorting.
+4. **Modular Region Providers** (`src/services/regions/<region>/`) — Encapsulates each municipality's directory fetching, URL normalization, headers/cookies, and capture calls.
+
+To add a new region:
+
+1. Create a folder `src/services/regions/<region-code>/` (e.g., `surabaya/`).
+2. Implement `IRegionProvider` from `src/services/regions/base/RegionProvider.interface.ts`.
+3. Register the provider (and any URL aliases) in `src/services/regions/registry.ts`.
+4. Optionally add a `regionTtlDays` entry in `settings.json`.
+5. All `/api/v1/cctv/<region-code>/...` endpoints become available immediately without modifying routes or controllers.
