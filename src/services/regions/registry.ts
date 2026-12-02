@@ -6,6 +6,7 @@ import bandungBaratRegionService from "./bandung-barat";
 import bogorRegionService from "./bogor";
 import jakartaRegionService from "./jakarta";
 import tangerangKabRegionService from "./tangerang-kab";
+import tasikmalayaRegionService from "./tasikmalaya";
 
 const providers: IRegionProvider[] = [
   bandungRegionService,
@@ -13,6 +14,7 @@ const providers: IRegionProvider[] = [
   bogorRegionService,
   jakartaRegionService,
   tangerangKabRegionService,
+  tasikmalayaRegionService,
 ];
 
 const providerMap = new Map<string, IRegionProvider>(
@@ -24,6 +26,8 @@ providerMap.set("kabupaten-bandung-barat", bandungBaratRegionService);
 providerMap.set("kbb", bandungBaratRegionService);
 providerMap.set("kota-bogor", bogorRegionService);
 providerMap.set("kabupaten-tangerang", tangerangKabRegionService);
+providerMap.set("kota-tasikmalaya", tasikmalayaRegionService);
+providerMap.set("tasik", tasikmalayaRegionService);
 
 export const getRegionProvider = (regionCode: string): IRegionProvider => {
   const normalized = regionCode.trim().toLowerCase();
