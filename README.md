@@ -38,7 +38,7 @@ Pengaturan cache, timeout, dan default capture disimpan dalam bahasa Inggris di 
 Base URL: `/api/v1`
 
 - `GET /api/v1/health` — Health check
-- `GET /api/v1/cctv/regions` — Daftar daerah yang tersedia (`bandung`, `bandung-barat`, `bogor`, `jakarta`, `tangerang-kab`, `tasikmalaya`, `tasikmalaya-kab`, dll.)
+- `GET /api/v1/cctv/regions` — Daftar daerah yang tersedia (`bandung`, `bandung-barat`, `bogor`, `jakarta`, `sumedang`, `tangerang-kab`, `tasikmalaya`, `tasikmalaya-kab`, dll.)
 - `GET /api/v1/cctv/:region` — Daftar kamera CCTV daerah tertentu
   - Query: `search`, `agency`, `page` (default `1`), `limit` (default `20`), `refresh` (`true|false`)
 - `GET /api/v1/cctv/:region/nearest` — Cari kamera terdekat dari koordinat
