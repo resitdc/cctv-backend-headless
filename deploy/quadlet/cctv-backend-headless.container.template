@@ -30,13 +30,13 @@ __EXTRA_CONTAINER_OPTS__
 # Resource guardrails (FFmpeg bursts safely within 1 GiB / 256 PIDs)
 PodmanArgs=--memory=1g --memory-swap=1g --pids-limit=256 --stop-timeout=15
 
-# Healthcheck with automatic restart if Node stops responding
+# Healthcheck: kill unhealthy container so systemd Restart=always spins up a clean instance
 HealthCmd=node -e "fetch('http://127.0.0.1:__PORT__/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 HealthInterval=30s
 HealthTimeout=5s
 HealthRetries=3
 HealthStartPeriod=10s
-HealthOnFailure=restart
+HealthOnFailure=kill
 
 [Service]
 Restart=always

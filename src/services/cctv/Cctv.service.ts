@@ -8,7 +8,7 @@ import {
   RegionInfo,
   ScreenshotOptions,
   UnifiedCameraMatch,
-  UnifiedClipOptions,I Will Return
+  UnifiedClipOptions,
   UnifiedMatchStrategy,
   UnifiedNearestOptions,
   UnifiedSearchOptions,
