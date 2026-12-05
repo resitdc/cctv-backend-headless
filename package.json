@@ -7,6 +7,7 @@
     "prod:start": "node dist/index.js",
     "start": "ts-node -r tsconfig-paths/register dist/index.js",
     "dev": "nodemon --watch src --watch index.ts --ext ts,json --exec \"ts-node -r tsconfig-paths/register index.ts\"",
+    "enrich:coords": "ts-node -r tsconfig-paths/register src/scripts/enrichCoordinates.ts",
     "build": "tsc && tsc-alias",
     "typecheck": "tsc --noEmit"
   },

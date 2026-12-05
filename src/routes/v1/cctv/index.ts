@@ -6,10 +6,14 @@ import {
 import {
   captureClip,
   captureScreenshot,
+  captureUnifiedClip,
+  captureUnifiedSnapshot,
+  getAllNearestCameras,
   getCameraDetail,
   getNearestCameras,
   getRegions,
   listCameras,
+  searchAllCameras,
 } from "@controllers/cctv";
 import {
   cameraParamsSchema,
@@ -18,11 +22,46 @@ import {
   listCamerasQuerySchema,
   nearestCamerasQuerySchema,
   regionParamSchema,
+  unifiedClipQuerySchema,
+  unifiedNearestQuerySchema,
+  unifiedSearchQuerySchema,
+  unifiedSnapshotQuerySchema,
 } from "@controllers/cctv/validation";
 
 const router = Router();
 
 router.get("/regions", getRegions);
+
+// Unified cross-region endpoints (MUST be registered before /:region)
+router.get(
+  "/search",
+  validateQuery(unifiedSearchQuerySchema),
+  searchAllCameras
+);
+
+router.get(
+  "/all",
+  validateQuery(unifiedSearchQuerySchema),
+  searchAllCameras
+);
+
+router.get(
+  "/nearest",
+  validateQuery(unifiedNearestQuerySchema),
+  getAllNearestCameras
+);
+
+router.get(
+  "/snapshot",
+  validateQuery(unifiedSnapshotQuerySchema),
+  captureUnifiedSnapshot
+);
+
+router.get(
+  "/clip",
+  validateQuery(unifiedClipQuerySchema),
+  captureUnifiedClip
+);
 
 router.get(
   "/:region",

@@ -7,13 +7,27 @@ import {
   MediaCaptureOutput,
   RegionInfo,
   ScreenshotOptions,
+  UnifiedCameraMatch,
+  UnifiedClipOptions,
+  UnifiedMatchStrategy,
+  UnifiedNearestOptions,
+  UnifiedSearchOptions,
+  UnifiedSnapshotOptions,
 } from "@dataTypes/cctv.types";
-import { NotFoundError } from "@utils/errors";
+import { BadGatewayError, BadRequestError, NotFoundError } from "@utils/errors";
 import { haversineDistanceKm } from "@utils/helpers";
 import {
   getRegionProvider,
+  listAllRegionProviders,
   listRegionProviders,
+  resolveRegionProviders,
 } from "@services/regions/registry";
+import geocodingService, {
+  CoordinateOverrideMap,
+  detectRegionsForCoordinate,
+  GeocodeResult,
+} from "@services/geo/Geocoding.service";
+import { IRegionProvider } from "@services/regions/base/RegionProvider.interface";
 
 export interface PaginatedCamerasResult {
   results: CctvCamera[];
@@ -25,9 +39,361 @@ export interface CameraCaptureResult {
   capture: MediaCaptureOutput;
 }
 
+export interface UnifiedSearchResult {
+  results: UnifiedCameraMatch[];
+  total: number;
+  matchStrategy: UnifiedMatchStrategy;
+  detectedRegions: string[];
+  resolvedLocation?: GeocodeResult;
+  resolvedAddress?: string;
+  failedRegions?: Array<{ region: string; error: string }>;
+}
+
+export interface UnifiedNearestResult {
+  results: UnifiedCameraMatch[];
+  matchStrategy: UnifiedMatchStrategy;
+  detectedRegions: string[];
+  resolvedAddress?: string;
+  failedRegions?: Array<{ region: string; error: string }>;
+}
+
+export interface UnifiedSnapshotAttemptFailure {
+  region: string;
+  cameraId: string;
+  cameraName: string;
+  error: string;
+}
+
+export interface UnifiedSnapshotResult {
+  camera: UnifiedCameraMatch;
+  capture: MediaCaptureOutput;
+  matchStrategy: UnifiedMatchStrategy;
+  resolvedLocation?: GeocodeResult;
+  resolvedAddress?: string;
+  candidates: Array<Omit<UnifiedCameraMatch, "raw">>;
+  failedAttempts: UnifiedSnapshotAttemptFailure[];
+}
+
+interface RegionHintRule {
+  phrase: string;
+  primary: string[];
+  secondary?: string[];
+  /** If true, keep this token in locationTokens (e.g. district names like lembang, jatinangor) */
+  keepAsLocationToken?: boolean;
+}
+
+const REGION_HINT_RULES: RegionHintRule[] = [
+  // Multi-word rules first (longest match priority)
+  { phrase: "kabupaten bandung barat", primary: ["bandung-barat"] },
+  { phrase: "kab bandung barat", primary: ["bandung-barat"] },
+  { phrase: "bandung barat", primary: ["bandung-barat"] },
+  { phrase: "kota bandung", primary: ["bandung"] },
+  { phrase: "kota bogor", primary: ["bogor"] },
+  { phrase: "dki jakarta", primary: ["jakarta"] },
+  { phrase: "jakarta pusat", primary: ["jakarta"] },
+  { phrase: "jakarta barat", primary: ["jakarta"] },
+  { phrase: "jakarta selatan", primary: ["jakarta"] },
+  { phrase: "jakarta timur", primary: ["jakarta"] },
+  { phrase: "jakarta utara", primary: ["jakarta"] },
+  { phrase: "kabupaten sumedang", primary: ["sumedang"] },
+  { phrase: "kab sumedang", primary: ["sumedang"] },
+  { phrase: "kabupaten tangerang", primary: ["tangerang-kab"] },
+  { phrase: "kab tangerang", primary: ["tangerang-kab"] },
+  { phrase: "kota tasikmalaya", primary: ["tasikmalaya"] },
+  { phrase: "kabupaten tasikmalaya", primary: ["tasikmalaya-kab"] },
+  { phrase: "kab tasikmalaya", primary: ["tasikmalaya-kab"] },
+  { phrase: "tasik kab", primary: ["tasikmalaya-kab"] },
+  // Single-word city / regency names
+  { phrase: "bandung", primary: ["bandung"], secondary: ["bandung-barat"] },
+  { phrase: "bdg", primary: ["bandung"], secondary: ["bandung-barat"] },
+  { phrase: "kbb", primary: ["bandung-barat"] },
+  { phrase: "bogor", primary: ["bogor"] },
+  { phrase: "bgr", primary: ["bogor"] },
+  { phrase: "jakarta", primary: ["jakarta"] },
+  { phrase: "jkt", primary: ["jakarta"] },
+  { phrase: "jakpus", primary: ["jakarta"] },
+  { phrase: "jakbar", primary: ["jakarta"] },
+  { phrase: "jaksel", primary: ["jakarta"] },
+  { phrase: "jaktim", primary: ["jakarta"] },
+  { phrase: "jakut", primary: ["jakarta"] },
+  { phrase: "sumedang", primary: ["sumedang"] },
+  { phrase: "smd", primary: ["sumedang"] },
+  { phrase: "tangerang", primary: ["tangerang-kab"] },
+  {
+    phrase: "tasikmalaya",
+    primary: ["tasikmalaya"],
+    secondary: ["tasikmalaya-kab"],
+  },
+  {
+    phrase: "tasik",
+    primary: ["tasikmalaya"],
+    secondary: ["tasikmalaya-kab"],
+  },
+  // District/sub-area hints (kept in locationTokens so camera name matching still filters by them)
+  { phrase: "lembang", primary: ["bandung-barat"], keepAsLocationToken: true },
+  {
+    phrase: "padalarang",
+    primary: ["bandung-barat"],
+    keepAsLocationToken: true,
+  },
+  { phrase: "cimareme", primary: ["bandung-barat"], keepAsLocationToken: true },
+  { phrase: "jatinangor", primary: ["sumedang"], keepAsLocationToken: true },
+  {
+    phrase: "singaparna",
+    primary: ["tasikmalaya-kab"],
+    keepAsLocationToken: true,
+  },
+  {
+    phrase: "tigaraksa",
+    primary: ["tangerang-kab"],
+    keepAsLocationToken: true,
+  },
+  { phrase: "cikupa", primary: ["tangerang-kab"], keepAsLocationToken: true },
+  { phrase: "balaraja", primary: ["tangerang-kab"], keepAsLocationToken: true },
+];
+
+const QUERY_STOPWORDS = new Set([
+  "daerah",
+  "area",
+  "wilayah",
+  "sekitar",
+  "dekat",
+  "deket",
+  "situ",
+  "sana",
+  "sini",
+  "disitu",
+  "disana",
+  "disini",
+  "di",
+  "ke",
+  "dari",
+  "yang",
+  "dan",
+  "atau",
+  "apa",
+  "apakah",
+  "lagi",
+  "sedang",
+  "sekarang",
+  "saat",
+  "ini",
+  "hujan",
+  "gerimis",
+  "cerah",
+  "mendung",
+  "cuaca",
+  "macet",
+  "lancar",
+  "ramai",
+  "sepi",
+  "kondisi",
+  "situasi",
+  "keadaan",
+  "tidak",
+  "gak",
+  "ga",
+  "nggak",
+  "enggak",
+  "kah",
+  "dong",
+  "tolong",
+  "cek",
+  "liat",
+  "lihat",
+  "mau",
+  "ingin",
+  "pengen",
+  "pengin",
+  "tunjukin",
+  "tunjukkan",
+  "tampilkan",
+  "perlihatkan",
+  "intip",
+  "kirim",
+  "kirimkan",
+  "foto",
+  "video",
+  "klip",
+  "live",
+  "pantau",
+  "cctv",
+  "kamera",
+  "camera",
+  "clear",
+  "bagaimana",
+  "gimana",
+  "sekitaran",
+  "seputaran",
+  "ya",
+  "nih",
+  "sih",
+  "gitu",
+  "jalan",
+  "jl",
+]);
+
+const normalizeText = (input: string): string => {
+  return String(input || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+};
+
+const escapeRegex = (value: string): string => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
+interface ParsedUnifiedQuery {
+  normalized: string;
+  primaryRegions: string[];
+  secondaryRegions: string[];
+  locationTokens: string[];
+  geocodeQuery: string;
+}
+
+const parseUnifiedQuery = (rawQuery: string): ParsedUnifiedQuery => {
+  const normalized = normalizeText(rawQuery);
+  const primarySet = new Set<string>();
+  const secondarySet = new Set<string>();
+  let remaining = normalized;
+
+  for (const rule of REGION_HINT_RULES) {
+    // Do not strip city names when preceded by "jalan" / "jl" (e.g. "jalan jakarta bandung")
+    const streetPrefixRegex = new RegExp(
+      `\\b(?:jalan|jl)\\s+${escapeRegex(rule.phrase)}\\b`,
+      "i"
+    );
+    const phraseRegex = new RegExp(`\\b${escapeRegex(rule.phrase)}\\b`, "i");
+    if (!phraseRegex.test(remaining)) continue;
+
+    if (!rule.keepAsLocationToken && streetPrefixRegex.test(remaining)) {
+      // Used as street name (e.g., "jalan jakarta") — keep as location token!
+      continue;
+    }
+
+    for (const r of rule.primary) primarySet.add(r);
+    for (const r of rule.secondary || []) {
+      if (!primarySet.has(r)) secondarySet.add(r);
+    }
+
+    if (!rule.keepAsLocationToken) {
+      remaining = remaining.replace(
+        new RegExp(`\\b${escapeRegex(rule.phrase)}\\b`, "gi"),
+        " "
+      );
+    }
+  }
+
+  const locationTokens = Array.from(
+    new Set(
+      remaining
+        .split(/\s+/)
+        .map((t) => t.trim())
+        .filter((t) => t.length >= 2 && !QUERY_STOPWORDS.has(t))
+    )
+  );
+
+  // Build clean query for Nominatim fallback (preserve meaningful non-stopword terms)
+  const geocodeTokens = normalized
+    .split(/\s+/)
+    .filter((t) => t.length >= 2 && !QUERY_STOPWORDS.has(t));
+  const geocodeQuery = geocodeTokens.join(" ") || rawQuery.trim();
+
+  return {
+    normalized,
+    primaryRegions: Array.from(primarySet),
+    secondaryRegions: Array.from(secondarySet),
+    locationTokens,
+    geocodeQuery,
+  };
+};
+
+interface LoadedCameraEntry {
+  camera: CctvCamera;
+  regionName: string;
+  coordinatesSource: "upstream" | "enriched" | "none";
+}
+
+const stripRaw = (
+  match: UnifiedCameraMatch
+): Omit<UnifiedCameraMatch, "raw"> => {
+  const { raw: _raw, ...rest } = match;
+  return rest;
+};
+
 export class CctvService {
   listRegions(): RegionInfo[] {
     return listRegionProviders();
+  }
+
+  private enrichCameras(
+    cameras: CctvCamera[],
+    overrides?: CoordinateOverrideMap
+  ): Array<{
+    camera: CctvCamera;
+    coordinatesSource: "upstream" | "enriched" | "none";
+  }> {
+    const map = overrides ?? geocodingService.loadCoordOverrides();
+    return cameras.map((cam) => {
+      const applied = geocodingService.applyCoordOverride(cam, map);
+      return { camera: applied.camera, coordinatesSource: applied.source };
+    });
+  }
+
+  private async loadCamerasAcrossRegions(
+    regionFilters?: string[],
+    refresh = false
+  ): Promise<{
+    entries: LoadedCameraEntry[];
+    providersUsed: IRegionProvider[];
+    failedRegions: Array<{ region: string; error: string }>;
+  }> {
+    const providersToLoad =
+      regionFilters && regionFilters.length > 0
+        ? resolveRegionProviders(regionFilters)
+        : listAllRegionProviders();
+
+    const overrides = geocodingService.loadCoordOverrides();
+    const settled = await Promise.allSettled(
+      providersToLoad.map(async (provider) => {
+        const cameras = await provider.listCameras(refresh);
+        return {
+          provider,
+          cameras: this.enrichCameras(cameras, overrides),
+        };
+      })
+    );
+
+    const entries: LoadedCameraEntry[] = [];
+    const failedRegions: Array<{ region: string; error: string }> = [];
+
+    for (let i = 0; i < settled.length; i++) {
+      const result = settled[i];
+      const provider = providersToLoad[i];
+      if (result.status === "fulfilled") {
+        for (const item of result.value.cameras) {
+          entries.push({
+            camera: item.camera,
+            regionName: provider.regionName,
+            coordinatesSource: item.coordinatesSource,
+          });
+        }
+      } else {
+        const message =
+          result.reason instanceof Error
+            ? result.reason.message
+            : String(result.reason);
+        console.warn(
+          `[CCTV] Failed loading region '${provider.regionCode}':`,
+          message
+        );
+        failedRegions.push({ region: provider.regionCode, error: message });
+      }
+    }
+
+    return { entries, providersUsed: providersToLoad, failedRegions };
   }
 
   async findAllCameras({
@@ -39,7 +405,8 @@ export class CctvService {
     refresh = false,
   }: FindCamerasOptions): Promise<PaginatedCamerasResult> {
     const provider = getRegionProvider(region);
-    let cameras = await provider.listCameras(refresh);
+    const rawCameras = await provider.listCameras(refresh);
+    let cameras = this.enrichCameras(rawCameras).map((c) => c.camera);
 
     if (search) {
       const q = search.toLowerCase();
@@ -74,7 +441,8 @@ export class CctvService {
     refresh = false,
   }: FindNearestCamerasOptions): Promise<CctvCameraWithDistance[]> {
     const provider = getRegionProvider(region);
-    let cameras = await provider.listCameras(refresh);
+    const rawCameras = await provider.listCameras(refresh);
+    let cameras = this.enrichCameras(rawCameras).map((c) => c.camera);
 
     if (search) {
       const q = search.toLowerCase();
@@ -107,7 +475,7 @@ export class CctvService {
       );
     }
 
-    return camera;
+    return geocodingService.applyCoordOverride(camera).camera;
   }
 
   async captureScreenshot(
@@ -132,6 +500,667 @@ export class CctvService {
     const capture = await provider.captureClip(camera, options);
 
     return { camera, capture };
+  }
+
+  /**
+   * Unified cross-region camera search supporting text queries, optional region filters,
+   * optional coordinates, and automatic forward-geocoding fallback when a landmark/street
+   * doesn't appear verbatim in CCTV camera names.
+   */
+  async searchAllCameras(
+    options: UnifiedSearchOptions
+  ): Promise<UnifiedSearchResult> {
+    const {
+      query,
+      regions,
+      lat,
+      lng,
+      maxDistanceKm,
+      page,
+      limit,
+      geocodeFallback = true,
+      refresh = false,
+    } = options;
+
+    const hasCoords =
+      typeof lat === "number" &&
+      Number.isFinite(lat) &&
+      typeof lng === "number" &&
+      Number.isFinite(lng);
+    const trimmedQuery = String(query || "").trim();
+
+    // Pure coordinate lookup when no text query is provided
+    if (!trimmedQuery && hasCoords) {
+      const nearest = await this.findAllNearestCameras({
+        lat: lat as number,
+        lng: lng as number,
+        limit: page * limit,
+        maxDistanceKm,
+        regions,
+        refresh,
+      });
+      const offset = (page - 1) * limit;
+      return {
+        results: nearest.results.slice(offset, offset + limit),
+        total: nearest.results.length,
+        matchStrategy: nearest.matchStrategy,
+        detectedRegions: nearest.detectedRegions,
+        resolvedAddress: nearest.resolvedAddress,
+        failedRegions: nearest.failedRegions,
+      };
+    }
+
+    const { entries, failedRegions } = await this.loadCamerasAcrossRegions(
+      regions,
+      refresh
+    );
+
+    // No query and no coords: return paginated list across requested/all regions
+    if (!trimmedQuery) {
+      const allMatches: UnifiedCameraMatch[] = entries.map((e) => ({
+        ...e.camera,
+        regionName: e.regionName,
+        distanceKm: null,
+        coordinatesSource: e.coordinatesSource,
+      }));
+      const offset = (page - 1) * limit;
+      return {
+        results: allMatches.slice(offset, offset + limit),
+        total: allMatches.length,
+        matchStrategy: "text_search",
+        detectedRegions: regions ?? [],
+        ...(failedRegions.length > 0 ? { failedRegions } : {}),
+      };
+    }
+
+    const parsed = parseUnifiedQuery(trimmedQuery);
+    const detectedRegions = [
+      ...parsed.primaryRegions,
+      ...parsed.secondaryRegions,
+    ];
+    const hasRegionHint = detectedRegions.length > 0;
+    const phraseTarget = parsed.locationTokens.join(" ");
+
+    const scored: UnifiedCameraMatch[] = [];
+
+    for (const entry of entries) {
+      const cam = entry.camera;
+      const normName = normalizeText(cam.name);
+      const normId = normalizeText(cam.id);
+      const normAgency = normalizeText(cam.agency || "");
+      const normRegion = normalizeText(`${cam.region} ${entry.regionName}`);
+
+      let distanceKm: number | null = null;
+      if (hasCoords && cam.lat !== null && cam.lng !== null) {
+        distanceKm = haversineDistanceKm(
+          lat as number,
+          lng as number,
+          cam.lat,
+          cam.lng
+        );
+        if (maxDistanceKm !== undefined && distanceKm > maxDistanceKm) {
+          continue;
+        }
+      }
+
+      let score = 0;
+      let matchedTokens = 0;
+
+      if (parsed.locationTokens.length > 0) {
+        for (const token of parsed.locationTokens) {
+          const wordRegex = new RegExp(`\\b${escapeRegex(token)}\\b`, "i");
+          if (wordRegex.test(normName)) {
+            score += 45;
+            matchedTokens++;
+          } else if (normName.includes(token)) {
+            score += 28;
+            matchedTokens++;
+          } else if (
+            normId.includes(token) ||
+            normAgency.includes(token) ||
+            normRegion.includes(token)
+          ) {
+            score += 12;
+            matchedTokens++;
+          }
+        }
+
+        if (matchedTokens === 0) {
+          continue;
+        }
+
+        if (
+          parsed.locationTokens.length >= 2 &&
+          matchedTokens === parsed.locationTokens.length
+        ) {
+          score += 40;
+        }
+
+        if (phraseTarget.length >= 4 && normName.includes(phraseTarget)) {
+          score += 35;
+        }
+
+        if (hasRegionHint) {
+          if (parsed.primaryRegions.includes(cam.region)) {
+            score += 50;
+          } else if (parsed.secondaryRegions.includes(cam.region)) {
+            score += 20;
+          } else {
+            score -= 35;
+          }
+        }
+      } else if (hasRegionHint) {
+        // User queried only a region name (e.g. "jakarta" or "bandung")
+        if (parsed.primaryRegions.includes(cam.region)) {
+          score = 60;
+        } else if (parsed.secondaryRegions.includes(cam.region)) {
+          score = 30;
+        } else {
+          continue;
+        }
+      } else {
+        // Fallback substring match on raw normalized query
+        if (!normName.includes(parsed.normalized)) {
+          continue;
+        }
+        score = 40;
+      }
+
+      if (score <= 0) continue;
+
+      if (distanceKm !== null) {
+        score += Math.max(0, 25 - distanceKm * 1.5);
+      }
+
+      scored.push({
+        ...cam,
+        regionName: entry.regionName,
+        distanceKm,
+        score: Number(score.toFixed(2)),
+        coordinatesSource: entry.coordinatesSource,
+      });
+    }
+
+    scored.sort((a, b) => {
+      const diff = (b.score ?? 0) - (a.score ?? 0);
+      if (diff !== 0) return diff;
+      if (a.distanceKm !== null && b.distanceKm !== null) {
+        return a.distanceKm - b.distanceKm;
+      }
+      return a.name.localeCompare(b.name);
+    });
+
+    if (scored.length > 0) {
+      const offset = (page - 1) * limit;
+      return {
+        results: scored.slice(offset, offset + limit),
+        total: scored.length,
+        matchStrategy: hasCoords ? "combined" : "text_search",
+        detectedRegions,
+        ...(failedRegions.length > 0 ? { failedRegions } : {}),
+      };
+    }
+
+    // No direct text matches — attempt forward geocoding fallback (e.g., landmark/mall/street name)
+    if (geocodeFallback) {
+      const regionHint = parsed.primaryRegions[0] ?? regions?.[0];
+      const geocoded = await geocodingService.geocodeText(
+        parsed.geocodeQuery,
+        regionHint
+      );
+
+      if (geocoded) {
+        const nearest = await this.findAllNearestCameras({
+          lat: geocoded.lat,
+          lng: geocoded.lng,
+          limit: Math.max(page * limit, 10),
+          maxDistanceKm: maxDistanceKm ?? 25,
+          regions:
+            regions && regions.length > 0
+              ? regions
+              : detectedRegions.length > 0
+                ? detectedRegions
+                : undefined,
+          refresh,
+        });
+
+        const offset = (page - 1) * limit;
+        return {
+          results: nearest.results.slice(offset, offset + limit),
+          total: nearest.results.length,
+          matchStrategy: "text_geocode_nearest",
+          detectedRegions:
+            detectedRegions.length > 0
+              ? detectedRegions
+              : nearest.detectedRegions,
+          resolvedLocation: geocoded,
+          resolvedAddress: nearest.resolvedAddress || geocoded.displayName,
+          ...(failedRegions.length > 0 ? { failedRegions } : {}),
+        };
+      }
+    }
+
+    return {
+      results: [],
+      total: 0,
+      matchStrategy: "text_search",
+      detectedRegions,
+      ...(failedRegions.length > 0 ? { failedRegions } : {}),
+    };
+  }
+
+  /**
+   * Unified cross-region nearest CCTV lookup.
+   * Uses Haversine distance across all cameras with native or enriched coordinates,
+   * and automatically falls back to reverse-geocoding street/suburb matching when
+   * coordinates fall inside regions with coordinate-less cameras (such as Jakarta & Bogor).
+   */
+  async findAllNearestCameras(
+    options: UnifiedNearestOptions
+  ): Promise<UnifiedNearestResult> {
+    const {
+      lat,
+      lng,
+      limit,
+      maxDistanceKm,
+      regions,
+      search,
+      refresh = false,
+    } = options;
+
+    const { entries, failedRegions } = await this.loadCamerasAcrossRegions(
+      regions,
+      refresh
+    );
+
+    const detectedRegions = detectRegionsForCoordinate(lat, lng);
+    const searchNorm = search ? normalizeText(search) : "";
+
+    const filteredEntries = searchNorm
+      ? entries.filter((e) => normalizeText(e.camera.name).includes(searchNorm))
+      : entries;
+
+    const withDistance: UnifiedCameraMatch[] = filteredEntries
+      .filter((e) => e.camera.lat !== null && e.camera.lng !== null)
+      .map((e) => ({
+        ...e.camera,
+        regionName: e.regionName,
+        distanceKm: haversineDistanceKm(
+          lat,
+          lng,
+          e.camera.lat as number,
+          e.camera.lng as number
+        ),
+        coordinatesSource: e.coordinatesSource,
+      }))
+      .filter((cam) =>
+        maxDistanceKm !== undefined
+          ? (cam.distanceKm as number) <= maxDistanceKm
+          : true
+      )
+      .sort((a, b) => (a.distanceKm as number) - (b.distanceKm as number));
+
+    // Check whether the coordinate falls inside a region that still has coordinate-less cameras
+    const targetFallbackRegions =
+      regions && regions.length > 0
+        ? detectedRegions.filter((r) =>
+            regions.some(
+              (f) => getRegionProvider(f).regionCode.toLowerCase() === r
+            )
+          )
+        : detectedRegions;
+
+    const unlocatedInDetectedRegion = filteredEntries.filter(
+      (e) =>
+        targetFallbackRegions.includes(e.camera.region) &&
+        (e.camera.lat === null || e.camera.lng === null)
+    );
+
+    const closestKm = withDistance[0]?.distanceKm ?? Infinity;
+    const goodMatchThresholdKm = Math.min(maxDistanceKm ?? 15, 6);
+    const needsReverseFallback =
+      unlocatedInDetectedRegion.length > 0 &&
+      (withDistance.length === 0 || closestKm > goodMatchThresholdKm);
+
+    if (!needsReverseFallback) {
+      return {
+        results: withDistance.slice(0, limit),
+        matchStrategy: "coordinate_nearest",
+        detectedRegions,
+        ...(failedRegions.length > 0 ? { failedRegions } : {}),
+      };
+    }
+
+    // Reverse-geocode fallback for Bogor / Jakarta (or any region with unlocated cameras)
+    const reverseGeo = await geocodingService.reverseGeocode(lat, lng);
+    const regionPool = filteredEntries.filter((e) =>
+      targetFallbackRegions.includes(e.camera.region)
+    );
+
+    if (reverseGeo && reverseGeo.tokens.length > 0) {
+      const roadTokens = new Set(
+        normalizeText(reverseGeo.road || "")
+          .split(/\s+/)
+          .filter((t) => t.length >= 3)
+      );
+
+      const reverseScored: UnifiedCameraMatch[] = [];
+      for (const entry of regionPool) {
+        const normName = normalizeText(entry.camera.name);
+        let score = 0;
+
+        for (const token of reverseGeo.tokens) {
+          const wordRegex = new RegExp(`\\b${escapeRegex(token)}\\b`, "i");
+          if (wordRegex.test(normName)) {
+            score += roadTokens.has(token) ? 60 : 35;
+          } else if (normName.includes(token)) {
+            score += roadTokens.has(token) ? 35 : 20;
+          }
+        }
+
+        if (score > 0) {
+          const dist =
+            entry.camera.lat !== null && entry.camera.lng !== null
+              ? haversineDistanceKm(
+                  lat,
+                  lng,
+                  entry.camera.lat,
+                  entry.camera.lng
+                )
+              : null;
+          reverseScored.push({
+            ...entry.camera,
+            regionName: entry.regionName,
+            distanceKm: dist,
+            score,
+            coordinatesSource: entry.coordinatesSource,
+          });
+        }
+      }
+
+      reverseScored.sort((a, b) => {
+        const diff = (b.score ?? 0) - (a.score ?? 0);
+        if (diff !== 0) return diff;
+        if (a.distanceKm !== null && b.distanceKm !== null) {
+          return a.distanceKm - b.distanceKm;
+        }
+        return a.name.localeCompare(b.name);
+      });
+
+      if (reverseScored.length > 0) {
+        // Merge top reverse-geocoded matches with nearest known-coordinate cameras as backup candidates
+        const seen = new Set(
+          reverseScored.map((c) => `${c.region}:${c.id}`)
+        );
+        const merged = [...reverseScored];
+        for (const near of withDistance) {
+          const key = `${near.region}:${near.id}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            merged.push(near);
+          }
+        }
+
+        return {
+          results: merged.slice(0, limit),
+          matchStrategy: "reverse_geocode_fallback",
+          detectedRegions,
+          resolvedAddress: reverseGeo.displayName,
+          ...(failedRegions.length > 0 ? { failedRegions } : {}),
+        };
+      }
+    }
+
+    // If reverse geocode had no direct name match, return closest enriched/coordinate cameras if available,
+    // otherwise fall back to cameras in the detected region.
+    if (withDistance.length > 0) {
+      return {
+        results: withDistance.slice(0, limit),
+        matchStrategy: "coordinate_nearest",
+        detectedRegions,
+        ...(reverseGeo?.displayName
+          ? { resolvedAddress: reverseGeo.displayName }
+          : {}),
+        ...(failedRegions.length > 0 ? { failedRegions } : {}),
+      };
+    }
+
+    const fallbackResults: UnifiedCameraMatch[] = regionPool
+      .slice(0, limit)
+      .map((e) => ({
+        ...e.camera,
+        regionName: e.regionName,
+        distanceKm: null,
+        coordinatesSource: e.coordinatesSource,
+      }));
+
+    return {
+      results: fallbackResults,
+      matchStrategy: "reverse_geocode_fallback",
+      detectedRegions,
+      ...(reverseGeo?.displayName
+        ? { resolvedAddress: reverseGeo.displayName }
+        : {}),
+      ...(failedRegions.length > 0 ? { failedRegions } : {}),
+    };
+  }
+
+  private async resolveUnifiedCandidates(params: {
+    query?: string;
+    lat?: number;
+    lng?: number;
+    regions?: string[];
+    maxCandidates: number;
+    maxDistanceKm: number;
+    refresh: boolean;
+    actionLabel: string;
+  }): Promise<{
+    candidates: UnifiedCameraMatch[];
+    matchStrategy: UnifiedMatchStrategy;
+    resolvedLocation?: GeocodeResult;
+    resolvedAddress?: string;
+  }> {
+    const trimmedQuery = String(params.query || "").trim();
+    const hasCoords =
+      typeof params.lat === "number" &&
+      Number.isFinite(params.lat) &&
+      typeof params.lng === "number" &&
+      Number.isFinite(params.lng);
+
+    if (!trimmedQuery && !hasCoords) {
+      throw new BadRequestError(
+        `Provide at least 'q' (query) or both 'lat' and 'lng' to ${params.actionLabel}`
+      );
+    }
+
+    let candidates: UnifiedCameraMatch[] = [];
+    let matchStrategy: UnifiedMatchStrategy = "text_search";
+    let resolvedLocation: GeocodeResult | undefined;
+    let resolvedAddress: string | undefined;
+
+    const candidateFetchLimit = Math.max(params.maxCandidates, 6);
+
+    if (trimmedQuery) {
+      const searchRes = await this.searchAllCameras({
+        query: trimmedQuery,
+        regions: params.regions,
+        lat: hasCoords ? params.lat : undefined,
+        lng: hasCoords ? params.lng : undefined,
+        maxDistanceKm: hasCoords ? params.maxDistanceKm : undefined,
+        page: 1,
+        limit: candidateFetchLimit,
+        geocodeFallback: true,
+        refresh: params.refresh,
+      });
+      candidates = searchRes.results;
+      matchStrategy = searchRes.matchStrategy;
+      resolvedLocation = searchRes.resolvedLocation;
+      resolvedAddress = searchRes.resolvedAddress;
+    } else if (hasCoords) {
+      const nearestRes = await this.findAllNearestCameras({
+        lat: params.lat as number,
+        lng: params.lng as number,
+        limit: candidateFetchLimit,
+        maxDistanceKm: params.maxDistanceKm,
+        regions: params.regions,
+        refresh: params.refresh,
+      });
+      candidates = nearestRes.results;
+      matchStrategy = nearestRes.matchStrategy;
+      resolvedAddress = nearestRes.resolvedAddress;
+    }
+
+    if (candidates.length === 0) {
+      const targetDesc = trimmedQuery
+        ? `query '${trimmedQuery}'`
+        : `coordinates (${params.lat}, ${params.lng})`;
+      throw new NotFoundError(
+        `No matching CCTV cameras found across supported regions for ${targetDesc}`
+      );
+    }
+
+    return { candidates, matchStrategy, resolvedLocation, resolvedAddress };
+  }
+
+  /**
+   * Single unified endpoint engine: resolves the best matching CCTV camera across ALL regions
+   * by text query and/or coordinates, and automatically fails over across top candidates if
+   * a municipal stream is offline or times out.
+   */
+  async captureUnifiedSnapshot(
+    options: UnifiedSnapshotOptions
+  ): Promise<UnifiedSnapshotResult> {
+    const {
+      query,
+      lat,
+      lng,
+      regions,
+      maxCandidates = 4,
+      maxDistanceKm = 25,
+      format,
+      width,
+      refresh = false,
+    } = options;
+
+    const { candidates, matchStrategy, resolvedLocation, resolvedAddress } =
+      await this.resolveUnifiedCandidates({
+        query,
+        lat,
+        lng,
+        regions,
+        maxCandidates,
+        maxDistanceKm,
+        refresh,
+        actionLabel: "capture a unified CCTV snapshot",
+      });
+
+    const attempts = candidates.slice(0, maxCandidates);
+    const failedAttempts: UnifiedSnapshotAttemptFailure[] = [];
+
+    for (const candidate of attempts) {
+      try {
+        const provider = getRegionProvider(candidate.region);
+        const capture = await provider.captureScreenshot(candidate, {
+          format,
+          width,
+        });
+
+        return {
+          camera: candidate,
+          capture,
+          matchStrategy,
+          resolvedLocation,
+          resolvedAddress,
+          candidates: candidates.slice(0, 5).map(stripRaw),
+          failedAttempts,
+        };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        failedAttempts.push({
+          region: candidate.region,
+          cameraId: candidate.id,
+          cameraName: candidate.name,
+          error: message,
+        });
+      }
+    }
+
+    const summary = failedAttempts
+      .map((a) => `${a.region}/${a.cameraId} (${a.cameraName}): ${a.error}`)
+      .join("; ");
+    throw new BadGatewayError(
+      `Failed to capture CCTV snapshot after trying ${failedAttempts.length} candidate(s): ${summary}`
+    );
+  }
+
+  /**
+   * Unified cross-region short video clip capture (ideal for observing live traffic movement / macet).
+   * Automatically fails over across top candidate cameras if a stream is offline or times out.
+   */
+  async captureUnifiedClip(
+    options: UnifiedClipOptions
+  ): Promise<UnifiedSnapshotResult> {
+    const {
+      query,
+      lat,
+      lng,
+      regions,
+      maxCandidates = 3,
+      maxDistanceKm = 25,
+      durationSeconds,
+      width,
+      refresh = false,
+    } = options;
+
+    const { candidates, matchStrategy, resolvedLocation, resolvedAddress } =
+      await this.resolveUnifiedCandidates({
+        query,
+        lat,
+        lng,
+        regions,
+        maxCandidates,
+        maxDistanceKm,
+        refresh,
+        actionLabel: "capture a unified CCTV clip",
+      });
+
+    const attempts = candidates.slice(0, maxCandidates);
+    const failedAttempts: UnifiedSnapshotAttemptFailure[] = [];
+
+    for (const candidate of attempts) {
+      try {
+        const provider = getRegionProvider(candidate.region);
+        const capture = await provider.captureClip(candidate, {
+          durationSeconds,
+          width,
+        });
+
+        return {
+          camera: candidate,
+          capture,
+          matchStrategy,
+          resolvedLocation,
+          resolvedAddress,
+          candidates: candidates.slice(0, 5).map(stripRaw),
+          failedAttempts,
+        };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        failedAttempts.push({
+          region: candidate.region,
+          cameraId: candidate.id,
+          cameraName: candidate.name,
+          error: message,
+        });
+      }
+    }
+
+    const summary = failedAttempts
+      .map((a) => `${a.region}/${a.cameraId} (${a.cameraName}): ${a.error}`)
+      .join("; ");
+    throw new BadGatewayError(
+      `Failed to capture CCTV clip after trying ${failedAttempts.length} candidate(s): ${summary}`
+    );
   }
 }
 

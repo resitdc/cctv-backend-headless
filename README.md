@@ -39,8 +39,8 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | --- | --- | --- | --- | ---: | --- | --- |
 | `bandung` | — | Kota Bandung | [pelindung.bandung.go.id](https://pelindung.bandung.go.id/) | 436 | Yes (435) | JSON API (`/api/cek`) + HLS `.m3u8` |
 | `bandung-barat` | `kabupaten-bandung-barat`, `kbb` | Kabupaten Bandung Barat | [atcs.bandungbaratkab.go.id](https://atcs.bandungbaratkab.go.id/) | 58 | Yes (58) | JSON API (`/get-cctv`) + UrbanAccess `/memfs/*.m3u8` |
-| `bogor` | `kota-bogor` | Kota Bogor | [bsw.kotabogor.go.id/cctv](https://bsw.kotabogor.go.id/cctv) | 128 | No | Server-rendered HTML list + lazy detail `/cctv/{id}/detail` resolution |
-| `jakarta` | — | DKI Jakarta | [jakcctv.jakarta.go.id](https://jakcctv.jakarta.go.id/) | 52 | No | Paginated HTML cards (`/publik/data`) + fMP4 HLS (`/index.fmp4.m3u8`) |
+| `bogor` | `kota-bogor` | Kota Bogor | [bsw.kotabogor.go.id/cctv](https://bsw.kotabogor.go.id/cctv) | 128 | Enriched + Reverse-Geocode Fallback | Server-rendered HTML list + lazy detail `/cctv/{id}/detail` resolution |
+| `jakarta` | — | DKI Jakarta | [jakcctv.jakarta.go.id](https://jakcctv.jakarta.go.id/) | 52 | Enriched + Reverse-Geocode Fallback | Paginated HTML cards (`/publik/data`) + fMP4 HLS (`/index.fmp4.m3u8`) |
 | `sumedang` | `kabupaten-sumedang` | Kabupaten Sumedang | [atcs.sumedangkab.go.id/cctv](https://atcs.sumedangkab.go.id/cctv) | 39 | Yes (39) | REST API (`/api/v1/public/cameras`) + standby playlist or on-demand `stream-sessions` with `atcs_public` cookie |
 | `tangerang-kab` | `kabupaten-tangerang` | Kabupaten Tangerang | [cctv-dishub.tangerangkab.go.id/cctv-map](https://cctv-dishub.tangerangkab.go.id/cctv-map) | 30 | Yes (30) | Server-rendered `leafletMap()` / Livewire JSON + HLS `.m3u8` |
 | `tasikmalaya` | `kota-tasikmalaya`, `tasik` | Kota Tasikmalaya | [atcs.tasikmalayakota.go.id](https://atcs.tasikmalayakota.go.id/) | 20 | Yes (20) | Server-rendered `var cctv` JSON (Kota + Nasional combined) + HLS `.m3u8` |
@@ -123,6 +123,25 @@ Base URL: `/api/v1`
 ### 2. List Supported Regions
 - **`GET /api/v1/cctv/regions`**
   Returns all registered region codes, display names, and source URLs.
+
+### 2b. Unified Cross-Region Endpoints (All Regions)
+Search, find nearest, or capture a live screenshot across **all 8 regions** in a single call — including automatic region hint detection, forward-geocoding fallback for landmarks, coordinate enrichment (`cache/coords-override.json`), reverse-geocode fallback for Bogor & Jakarta, and automatic multi-camera failover if an HLS stream is offline:
+
+- **`GET /api/v1/cctv/search`** *(alias: `GET /api/v1/cctv/all`)*
+  - Query params: `q` (or `search`), `regions` (comma-separated, optional), `lat` & `lng` (optional), `maxDistanceKm`, `page`, `limit`, `geocodeFallback` (default `true`), `refresh`.
+- **`GET /api/v1/cctv/nearest`**
+  - Query params: `lat` (required), `lng` (required), `limit` (default `5`), `maxDistanceKm`, `regions` (optional), `search` (optional), `refresh`.
+- **`GET /api/v1/cctv/snapshot`**
+  - Query params: `q` (or `search`) and/or `lat` + `lng`, `regions` (optional), `maxCandidates` (default `4`), `maxDistanceKm` (default `25`), `format` (`jpeg|png|webp`), `width`, `output` (`binary|base64|json`), `refresh`.
+- **`GET /api/v1/cctv/clip`**
+  - Captures a short live MP4 clip across all regions with automatic multi-camera failover (ideal for observing traffic movement / congestion).
+  - Query params: `q` (or `search`) and/or `lat` + `lng`, `regions` (optional), `maxCandidates` (default `3`), `maxDistanceKm` (default `25`), `duration` (default `4`), `width`, `output` (`binary|base64|json`), `refresh`.
+
+### Enriching Coordinates for Jakarta & Bogor
+```bash
+npm run enrich:coords -- jakarta bogor
+```
+Geocodes cleaned camera names via OpenStreetMap Nominatim and persists overrides into `cache/coords-override.json` (used automatically by both unified and single-region endpoints, paired with runtime reverse-geocode fallback).
 
 ### 3. List Cameras in a Region
 - **`GET /api/v1/cctv/:region`**

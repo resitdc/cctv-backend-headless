@@ -59,3 +59,63 @@ export interface FindNearestCamerasOptions {
   search?: string;
   refresh?: boolean;
 }
+
+export type UnifiedMatchStrategy =
+  | "text_search"
+  | "coordinate_nearest"
+  | "text_geocode_nearest"
+  | "reverse_geocode_fallback"
+  | "combined";
+
+export interface UnifiedCameraMatch extends CctvCamera {
+  regionName: string;
+  distanceKm: number | null;
+  score?: number;
+  coordinatesSource?: "upstream" | "enriched" | "none";
+}
+
+export interface UnifiedSearchOptions {
+  query?: string;
+  regions?: string[];
+  lat?: number;
+  lng?: number;
+  maxDistanceKm?: number;
+  page: number;
+  limit: number;
+  geocodeFallback?: boolean;
+  refresh?: boolean;
+}
+
+export interface UnifiedNearestOptions {
+  lat: number;
+  lng: number;
+  limit: number;
+  maxDistanceKm?: number;
+  regions?: string[];
+  search?: string;
+  refresh?: boolean;
+}
+
+export interface UnifiedSnapshotOptions {
+  query?: string;
+  lat?: number;
+  lng?: number;
+  regions?: string[];
+  maxCandidates?: number;
+  maxDistanceKm?: number;
+  format?: ScreenshotFormat;
+  width?: number;
+  refresh?: boolean;
+}
+
+export interface UnifiedClipOptions {
+  query?: string;
+  lat?: number;
+  lng?: number;
+  regions?: string[];
+  maxCandidates?: number;
+  maxDistanceKm?: number;
+  durationSeconds?: number;
+  width?: number;
+  refresh?: boolean;
+}
