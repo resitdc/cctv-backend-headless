@@ -1,0 +1,543 @@
+import fs from "fs";
+import fsPromises from "fs/promises";
+import path from "path";
+import axios from "axios";
+import { LRUCache } from "lru-cache";
+import { getCacheDirectory, getSettings } from "@config/settings";
+import { CctvCamera } from "@dataTypes/cctv.types";
+
+export interface GeocodeResult {
+  lat: number;
+  lng: number;
+  displayName: string;
+  city?: string;
+  road?: string;
+  suburb?: string;
+}
+
+export interface ReverseGeocodeResult {
+  displayName: string;
+  road?: string;
+  suburb?: string;
+  village?: string;
+  cityDistrict?: string;
+  city?: string;
+  county?: string;
+  state?: string;
+  tokens: string[];
+}
+
+export interface CoordinateOverrideEntry {
+  lat: number;
+  lng: number;
+  query: string;
+  displayName?: string;
+  updatedAt: string;
+}
+
+export type CoordinateOverrideMap = Record<string, CoordinateOverrideEntry>;
+
+interface RegionBounds {
+  region: string;
+  minLat: number;
+  maxLat: number;
+  minLng: number;
+  maxLng: number;
+  citySuffix: string;
+}
+
+/**
+ * Geographic bounding boxes for supported Indonesian regions.
+ * Used to bias geocoding and detect when coordinates fall inside regions
+ * whose upstream CCTV directory lacks native coordinates (e.g. Jakarta & Bogor).
+ */
+export const REGION_BOUNDS: RegionBounds[] = [
+  {
+    region: "jakarta",
+    minLat: -6.39,
+    maxLat: -6.07,
+    minLng: 106.67,
+    maxLng: 107.01,
+    citySuffix: "DKI Jakarta, Indonesia",
+  },
+  {
+    region: "bogor",
+    minLat: -6.68,
+    maxLat: -6.51,
+    minLng: 106.72,
+    maxLng: 106.87,
+    citySuffix: "Kota Bogor, Jawa Barat, Indonesia",
+  },
+  {
+    region: "bandung",
+    minLat: -7.0,
+    maxLat: -6.83,
+    minLng: 107.54,
+    maxLng: 107.74,
+    citySuffix: "Kota Bandung, Jawa Barat, Indonesia",
+  },
+  {
+    region: "bandung-barat",
+    minLat: -7.12,
+    maxLat: -6.68,
+    minLng: 107.18,
+    maxLng: 107.72,
+    citySuffix: "Kabupaten Bandung Barat, Jawa Barat, Indonesia",
+  },
+  {
+    region: "sumedang",
+    minLat: -7.02,
+    maxLat: -6.58,
+    minLng: 107.72,
+    maxLng: 108.22,
+    citySuffix: "Kabupaten Sumedang, Jawa Barat, Indonesia",
+  },
+  {
+    region: "tangerang-kab",
+    minLat: -6.39,
+    maxLat: -6.0,
+    minLng: 106.35,
+    maxLng: 106.72,
+    citySuffix: "Kabupaten Tangerang, Banten, Indonesia",
+  },
+  {
+    region: "tasikmalaya",
+    minLat: -7.45,
+    maxLat: -7.25,
+    minLng: 108.15,
+    maxLng: 108.32,
+    citySuffix: "Kota Tasikmalaya, Jawa Barat, Indonesia",
+  },
+  {
+    region: "tasikmalaya-kab",
+    minLat: -7.83,
+    maxLat: -7.05,
+    minLng: 107.88,
+    maxLng: 108.45,
+    citySuffix: "Kabupaten Tasikmalaya, Jawa Barat, Indonesia",
+  },
+];
+
+const NOMINATIM_BASE =
+  process.env.GEOCODING_NOMINATIM_URL?.trim() ||
+  "https://nominatim.openstreetmap.org";
+const NOMINATIM_USER_AGENT =
+  process.env.GEOCODING_USER_AGENT?.trim() ||
+  "clear-assistant-cctv-headless/1.0 (Indonesia CCTV lookup)";
+
+const REVERSE_STOPWORDS = new Set([
+  "jalan",
+  "jl",
+  "raya",
+  "kota",
+  "kabupaten",
+  "kab",
+  "kecamatan",
+  "kec",
+  "kelurahan",
+  "kel",
+  "desa",
+  "provinsi",
+  "jawa",
+  "barat",
+  "timur",
+  "utara",
+  "selatan",
+  "tengah",
+  "pusat",
+  "banten",
+  "dki",
+  "daerah",
+  "khusus",
+  "ibukota",
+  "indonesia",
+  "rw",
+  "rt",
+  "no",
+  "bogor",
+  "jakarta",
+  "bandung",
+]);
+
+export const detectRegionsForCoordinate = (
+  lat: number,
+  lng: number
+): string[] => {
+  return REGION_BOUNDS.filter(
+    (b) =>
+      lat >= b.minLat &&
+      lat <= b.maxLat &&
+      lng >= b.minLng &&
+      lng <= b.maxLng
+  ).map((b) => b.region);
+};
+
+export const getRegionBounds = (regionCode: string): RegionBounds | undefined => {
+  return REGION_BOUNDS.find((b) => b.region === regionCode.toLowerCase());
+};
+
+/**
+ * Cleans raw municipal CCTV camera names into geocoder-friendly Indonesian place queries.
+ * Handles Jakarta prefixes (`JKP`, `JKB`, `JKS`, `JKT`, `JKU`, `POLDA`, `SATPOL PP`, `C02`, `(CCTV-01)`)
+ * and Bogor abbreviations (`CCTV-`, `SURKEN` -> `Surya Kencana`, `OTISTA` -> `Otto Iskandardinata`, etc.).
+ */
+export const buildGeocodingQueryForCamera = (
+  region: string,
+  rawName: string
+): string => {
+  const r = region.toLowerCase();
+  let cleaned = String(rawName || "")
+    .replace(/\(CCTV[^)]*\)/gi, " ")
+    .replace(/\bCCTV[-_\s]?\d*\b/gi, " ")
+    .replace(/\bC\d{2,3}\b/gi, " ")
+    .replace(/\b\d{3}\b/g, " ")
+    .replace(/[_]+/g, " ")
+    .replace(/\s*[-–—]\s*/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (r === "jakarta") {
+    let subCity = "Jakarta";
+    if (/^JKP\b/i.test(cleaned)) subCity = "Jakarta Pusat";
+    else if (/^JKB\b/i.test(cleaned)) subCity = "Jakarta Barat";
+    else if (/^JKS\b/i.test(cleaned)) subCity = "Jakarta Selatan";
+    else if (/^JKT\b/i.test(cleaned)) subCity = "Jakarta Timur";
+    else if (/^JKU\b/i.test(cleaned)) subCity = "Jakarta Utara";
+
+    cleaned = cleaned
+      .replace(/^(JKP|JKB|JKS|JKT|JKU)\b/i, " ")
+      .replace(
+        /\b(POLDA|POLRI|SATPOL\s*PP|SATPOLPP|DISHUB|DBM|DISGULKARMAT|BAKESBANGPOL|JPO|SIMPANG)\b/gi,
+        " "
+      )
+      .replace(/\bFLYOVER\s+LADOKGI\b/gi, "Ladokgi Bendungan Hilir")
+      .replace(/\bLETJEN\.?\s*S\.?\s*PARMAN\b/gi, "S. Parman")
+      .replace(/\bJL\.?\s*/gi, "Jalan ")
+      .replace(/\bJEND\.?(?!\w)\s*/gi, "Jenderal ")
+      .replace(/\bMH\.?(?!\w)\s*/gi, "M.H. ")
+      .replace(/\bKH\.?(?!\w)\s*/gi, "")
+      .replace(/\bJalan\s+Jalan\b/gi, "Jalan")
+      .replace(/\b\d+\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!cleaned) return "";
+    return `${cleaned}, ${subCity}, DKI Jakarta, Indonesia`;
+  }
+
+  if (r === "bogor") {
+    cleaned = cleaned
+      .replace(/\bARAH\b.*$/i, " ")
+      .replace(/\b(BELAKANG|DEPAN|SEBELUM|SESUDAH)\b/gi, " ")
+      .replace(
+        /\b(SIMPANG|SP\.?|PEREMPATAN|PERTIGAAN|PERTIGA|KELUAR|MASUK|PINTU|UTAMA|BUNDERAN)\b/gi,
+        " "
+      )
+      .replace(/\bK\s*PTZ\b/gi, " ")
+      .replace(/\bPTZ\b/gi, " ")
+      .replace(/^K\s+/i, "")
+      .replace(/\bDEPOM\b/gi, "Denpom")
+      .replace(/\bDENPOM\b/gi, "Denpom III/1 Bogor")
+      .replace(/\bSEKETENG\s+SURKEN\b/gi, "Jalan Surya Kencana")
+      .replace(/\bLAWANG\s+SEKETENG\b/gi, "Jalan Surya Kencana")
+      .replace(/\bPEDATI\s+SURKEN\b/gi, "Jalan Pedati")
+      .replace(/\bPEDATI\s+LAWANG\b/gi, "Jalan Pedati")
+      .replace(/\bSEKETENG\s+GUDANG\b/gi, "Jalan Gudang")
+      .replace(/\bSURKEN\b/gi, "Jalan Surya Kencana")
+      .replace(/\bOTISTA\b/gi, "Jalan Otto Iskandardinata")
+      .replace(/\bJUANDA\b.*$/i, "Jalan Juanda")
+      .replace(/\bBTM\b/gi, "Bogor Trade Mall")
+      .replace(/\bSBJ\b/gi, "Semplak")
+      .replace(/\bBUBULAK\b/gi, "Terminal Bubulak")
+      .replace(/\bPAJAJARAN\b/gi, "Jalan Pajajaran")
+      .replace(/\bSHOLIS\b/gi, "Jalan Sholeh Iskandar")
+      .replace(/\bBORR\b/gi, "Bogor Outer Ring Road")
+      .replace(/\bKOMINFO\b/gi, "Balaikota Bogor")
+      .replace(/\bALUN\s+ALUN\b/gi, "Alun-Alun Kota Bogor")
+      .replace(/\bKOL\.?\s*AHMAD\s+SYAM\b/gi, "Jalan Kolonel Ahmad Syam")
+      .replace(/\bA\.?\s*YANI\b.*$/i, "Jalan Ahmad Yani")
+      .replace(/\bJL\.?\s*BARU\b.*$/i, "Jalan Sholeh Iskandar")
+      .replace(/\bJALAN\s*BARU\b.*$/i, "Jalan Sholeh Iskandar")
+      .replace(/\bTOL\s+KAYUMANIS\b/gi, "Kayumanis")
+      .replace(/\bEKALOKASARI\b/gi, "Lippo Plaza Ekalokasari")
+      .replace(/\bPOMAD\b/gi, "Ciparigi")
+      .replace(/\bJL\.?\s*/gi, "Jalan ")
+      .replace(/\bJalan\s+Jalan\b/gi, "Jalan")
+      .replace(/\b(\d+\s*)?(I|II|III|IV|F|P|K)\s*$/gi, " ")
+      .replace(/\b\d+\s*$/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!cleaned || cleaned.length < 3) return "";
+    return `${cleaned}, Kota Bogor, Jawa Barat, Indonesia`;
+  }
+
+  const bounds = getRegionBounds(r);
+  return `${cleaned}, ${bounds?.citySuffix || "Indonesia"}`;
+};
+
+class GeocodingService {
+  private readonly forwardCache = new LRUCache<
+    string,
+    { value: GeocodeResult | null }
+  >({
+    max: 500,
+    ttl: 24 * 60 * 60 * 1000,
+  });
+
+  private readonly reverseCache = new LRUCache<
+    string,
+    { value: ReverseGeocodeResult | null }
+  >({
+    max: 500,
+    ttl: 24 * 60 * 60 * 1000,
+  });
+
+  private cachedOverrides: CoordinateOverrideMap | null = null;
+  private cachedOverridesMtimeMs = 0;
+
+  public getOverrideFilePath(): string {
+    return path.join(getCacheDirectory(), "coords-override.json");
+  }
+
+  public loadCoordOverrides(): CoordinateOverrideMap {
+    const filePath = this.getOverrideFilePath();
+    try {
+      const stat = fs.statSync(filePath);
+      if (this.cachedOverrides && stat.mtimeMs === this.cachedOverridesMtimeMs) {
+        return this.cachedOverrides;
+      }
+      const raw = fs.readFileSync(filePath, "utf8");
+      const parsed = JSON.parse(raw) as CoordinateOverrideMap;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        this.cachedOverrides = parsed;
+        this.cachedOverridesMtimeMs = stat.mtimeMs;
+        return parsed;
+      }
+    } catch {
+      // File may not exist yet — safe to return empty map
+    }
+    this.cachedOverrides = {};
+    return this.cachedOverrides;
+  }
+
+  public async saveCoordOverrides(overrides: CoordinateOverrideMap): Promise<void> {
+    const cacheDir = getCacheDirectory();
+    await fsPromises.mkdir(cacheDir, { recursive: true });
+    const filePath = this.getOverrideFilePath();
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+    await fsPromises.writeFile(tmpPath, JSON.stringify(overrides, null, 2), "utf8");
+    await fsPromises.rename(tmpPath, filePath);
+    this.cachedOverrides = overrides;
+    try {
+      this.cachedOverridesMtimeMs = fs.statSync(filePath).mtimeMs;
+    } catch {
+      this.cachedOverridesMtimeMs = Date.now();
+    }
+  }
+
+  public applyCoordOverride(
+    camera: CctvCamera,
+    overrides?: CoordinateOverrideMap
+  ): { camera: CctvCamera; source: "upstream" | "enriched" | "none" } {
+    if (camera.lat !== null && camera.lng !== null) {
+      return { camera, source: "upstream" };
+    }
+    const map = overrides ?? this.loadCoordOverrides();
+    const key = `${camera.region.toLowerCase()}:${camera.id}`;
+    const entry = map[key];
+    if (entry && Number.isFinite(entry.lat) && Number.isFinite(entry.lng)) {
+      return {
+        camera: {
+          ...camera,
+          lat: entry.lat,
+          lng: entry.lng,
+        },
+        source: "enriched",
+      };
+    }
+    return { camera, source: "none" };
+  }
+
+  public async geocodeText(
+    query: string,
+    regionHint?: string
+  ): Promise<GeocodeResult | null> {
+    const clean = String(query || "").trim();
+    if (!clean) return null;
+
+    const bounds = regionHint ? getRegionBounds(regionHint) : undefined;
+    const fullQuery =
+      bounds && !clean.toLowerCase().includes(regionHint!.toLowerCase())
+        ? `${clean}, ${bounds.citySuffix}`
+        : /indonesia/i.test(clean)
+          ? clean
+          : `${clean}, Indonesia`;
+
+    const cacheKey = fullQuery.toLowerCase();
+    const cachedForward = this.forwardCache.get(cacheKey);
+    if (cachedForward) {
+      return cachedForward.value;
+    }
+
+    try {
+      const params: Record<string, string | number> = {
+        q: fullQuery,
+        format: "jsonv2",
+        addressdetails: 1,
+        countrycodes: "id",
+        limit: 1,
+      };
+      if (bounds) {
+        params.viewbox = `${bounds.minLng},${bounds.maxLat},${bounds.maxLng},${bounds.minLat}`;
+        params.bounded = 1;
+      }
+
+      const res = await axios.get(`${NOMINATIM_BASE}/search`, {
+        params,
+        timeout: Math.min(getSettings().upstream.requestTimeoutMs, 10_000),
+        headers: {
+          "User-Agent": NOMINATIM_USER_AGENT,
+          "Accept-Language": "id,en",
+        },
+      });
+
+      const first = Array.isArray(res.data) ? res.data[0] : null;
+      if (!first) {
+        // Retry once without strict viewbox bounding if bounded search returned empty
+        if (bounds) {
+          const fallbackRes = await axios.get(`${NOMINATIM_BASE}/search`, {
+            params: {
+              q: fullQuery,
+              format: "jsonv2",
+              addressdetails: 1,
+              countrycodes: "id",
+              limit: 1,
+            },
+            timeout: Math.min(getSettings().upstream.requestTimeoutMs, 10_000),
+            headers: {
+              "User-Agent": NOMINATIM_USER_AGENT,
+              "Accept-Language": "id,en",
+            },
+          });
+          const fallbackFirst = Array.isArray(fallbackRes.data)
+            ? fallbackRes.data[0]
+            : null;
+          if (fallbackFirst) {
+            const parsed = this.parseNominatimHit(fallbackFirst);
+            if (parsed) {
+              this.forwardCache.set(cacheKey, { value: parsed });
+              return parsed;
+            }
+          }
+        }
+        this.forwardCache.set(cacheKey, { value: null });
+        return null;
+      }
+
+      const parsed = this.parseNominatimHit(first);
+      this.forwardCache.set(cacheKey, { value: parsed });
+      return parsed;
+    } catch (err) {
+      console.warn(
+        `[Geocoding] Forward geocode failed for "${fullQuery}":`,
+        err instanceof Error ? err.message : err
+      );
+      return null;
+    }
+  }
+
+  public async reverseGeocode(
+    lat: number,
+    lng: number
+  ): Promise<ReverseGeocodeResult | null> {
+    const cacheKey = `${lat.toFixed(4)},${lng.toFixed(4)}`;
+    const cachedReverse = this.reverseCache.get(cacheKey);
+    if (cachedReverse) {
+      return cachedReverse.value;
+    }
+
+    try {
+      const res = await axios.get(`${NOMINATIM_BASE}/reverse`, {
+        params: {
+          lat,
+          lon: lng,
+          format: "jsonv2",
+          addressdetails: 1,
+          zoom: 16,
+        },
+        timeout: Math.min(getSettings().upstream.requestTimeoutMs, 10_000),
+        headers: {
+          "User-Agent": NOMINATIM_USER_AGENT,
+          "Accept-Language": "id,en",
+        },
+      });
+
+      const data = res.data as Record<string, any> | null;
+      if (!data || data.error) {
+        this.reverseCache.set(cacheKey, { value: null });
+        return null;
+      }
+
+      const addr = (data.address ?? {}) as Record<string, string | undefined>;
+      const road = addr.road || addr.pedestrian || addr.footway;
+      const suburb = addr.suburb || addr.neighbourhood || addr.quarter;
+      const village = addr.village || addr.hamlet;
+      const cityDistrict = addr.city_district || addr.municipality;
+      const city = addr.city || addr.town;
+      const county = addr.county;
+      const state = addr.state;
+
+      const rawParts = [road, suburb, village, cityDistrict, city, county]
+        .filter((v): v is string => typeof v === "string" && v.trim().length > 0)
+        .join(" ");
+
+      const tokens = Array.from(
+        new Set(
+          rawParts
+            .toLowerCase()
+            .replace(/[^a-z0-9\s]/g, " ")
+            .split(/\s+/)
+            .filter((t) => t.length >= 3 && !REVERSE_STOPWORDS.has(t))
+        )
+      );
+
+      const parsed: ReverseGeocodeResult = {
+        displayName: String(data.display_name || rawParts || cacheKey),
+        road,
+        suburb,
+        village,
+        cityDistrict,
+        city,
+        county,
+        state,
+        tokens,
+      };
+      this.reverseCache.set(cacheKey, { value: parsed });
+      return parsed;
+    } catch (err) {
+      console.warn(
+        `[Geocoding] Reverse geocode failed for ${cacheKey}:`,
+        err instanceof Error ? err.message : err
+      );
+      return null;
+    }
+  }
+
+  private parseNominatimHit(hit: Record<string, any>): GeocodeResult | null {
+    const lat = Number(hit.lat);
+    const lng = Number(hit.lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    const addr = (hit.address ?? {}) as Record<string, string | undefined>;
+    return {
+      lat,
+      lng,
+      displayName: String(hit.display_name || ""),
+      city: addr.city || addr.town || addr.county || addr.state,
+      road: addr.road,
+      suburb: addr.suburb || addr.village || addr.city_district,
+    };
+  }
+}
+
+export default new GeocodingService();

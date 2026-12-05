@@ -53,3 +53,69 @@ export const getRegionProvider = (regionCode: string): IRegionProvider => {
 export const listRegionProviders = (): RegionInfo[] => {
   return providers.map((provider) => provider.getRegionInfo());
 };
+
+export const listAllRegionProviders = (): IRegionProvider[] => {
+  return [...providers];
+};
+
+export const resolveRegionProviders = (
+  regionFilters?: string[]
+): IRegionProvider[] => {
+  if (!regionFilters || regionFilters.length === 0) {
+    return [...providers];
+  }
+
+  const unique = new Map<string, IRegionProvider>();
+  for (const rawRegion of regionFilters) {
+    const trimmed = rawRegion.trim();
+    if (!trimmed) continue;
+    const provider = getRegionProvider(trimmed);
+    unique.set(provider.regionCode, provider);
+  }
+
+  return Array.from(unique.values());
+};
+
+export const REGION_ALIASES: Record<string, string[]> = {
+  bandung: ["bandung", "kota bandung", "bdg"],
+  "bandung-barat": [
+    "bandung barat",
+    "kabupaten bandung barat",
+    "kab bandung barat",
+    "kbb",
+    "lembang",
+    "padalarang",
+  ],
+  bogor: ["bogor", "kota bogor", "bgr"],
+  jakarta: [
+    "jakarta",
+    "dki jakarta",
+    "jkt",
+    "jakarta pusat",
+    "jakarta barat",
+    "jakarta selatan",
+    "jakarta timur",
+    "jakarta utara",
+    "jakpus",
+    "jakbar",
+    "jaksel",
+    "jaktim",
+    "jakut",
+  ],
+  sumedang: ["sumedang", "kabupaten sumedang", "kab sumedang", "jatinangor"],
+  "tangerang-kab": [
+    "tangerang",
+    "kabupaten tangerang",
+    "kab tangerang",
+    "tigaraksa",
+    "cikupa",
+    "balaraja",
+  ],
+  tasikmalaya: ["tasikmalaya", "kota tasikmalaya", "tasik"],
+  "tasikmalaya-kab": [
+    "kabupaten tasikmalaya",
+    "kab tasikmalaya",
+    "tasik kab",
+    "singaparna",
+  ],
+};
