@@ -31,6 +31,65 @@ npm run prod:start
 
 ---
 
+## Production Deployment (Podman + GHCR)
+
+This repository ships with a multi-stage hardened [Containerfile](Containerfile), a GitHub Actions CI/CD workflow ([.github/workflows/container.yml](.github/workflows/container.yml)) that builds and publishes multi-arch (`linux/amd64`, `linux/arm64`) images to `ghcr.io/resitdc/cctv-backend-headless` with SLSA provenance attestation, and a [Podman Quadlet](deploy/quadlet/cctv-backend-headless.container.template) + [Makefile](Makefile) for zero-drift systemd deployments.
+
+### 1. First-Time Server Setup
+
+```bash
+# 1) Clone repo & configure environment
+git clone https://github.com/resitdc/cctv-backend-headless.git
+cd cctv-backend-headless
+cp .env.example .env
+
+# 2) Login Podman to GHCR (only required if the GHCR package is private;
+#    use a PAT with `read:packages` scope)
+make ghcr-login GHCR_USER=resitdc GHCR_TOKEN=<PAT>           # staging (rootless)
+make ghcr-login ENV=prod GHCR_USER=resitdc GHCR_TOKEN=<PAT>  # prod (rootful)
+
+# 3) Enable rootless boot persistence once (only for ENV=staging / rootless)
+sudo loginctl enable-linger "$USER"
+
+# 4) Pull image from GHCR, install Quadlet unit, start & verify /api/v1/health
+make deploy            # staging (rootless systemd --user)
+make deploy ENV=prod   # prod (rootful sudo systemd)
+
+# 5) Populate Jakarta & Bogor coordinate overrides into persistent ./cache
+make enrich            # or: make enrich ENV=prod
+```
+
+### 2. Routine Updates & Rollbacks
+
+```bash
+# Deploy latest image from GHCR
+make deploy ENV=prod
+
+# Pin or roll back to a specific release tag or commit SHA
+make deploy ENV=prod IMAGE_TAG=v1.0.0
+make deploy ENV=prod IMAGE_TAG=sha-abc1234
+
+# Optional: enable Podman automatic registry updates (podman-auto-update.timer)
+make enable-auto-update ENV=prod
+
+# Operational helpers
+make status ENV=prod
+make logs ENV=prod
+make health
+make deploy-local ENV=prod   # build directly on server without GHCR
+```
+
+### 3. Local Container Testing (Compose)
+
+```bash
+podman compose -f deploy/compose.yaml up --build
+```
+
+> [!NOTE]
+> The container binds strictly to `127.0.0.1:5555` (loopback only), runs as non-root `node` (UID `1000`) with a read-only root filesystem, dropped Linux capabilities, `tini` as PID 1 (reaping `ffmpeg` child processes), and an in-memory `/tmp` (`tmpfs`, 256 MB) for fast FFmpeg temporary captures. `./cache` and `./settings.json` are bind-mounted from the host so cached camera lists, coordinate overrides, and runtime settings persist across image upgrades.
+
+---
+
 ## Supported Regions & Accessible CCTVs
 
 All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/...`), while each region's upstream integration, headers, and stream resolution logic live in an isolated module under `src/services/regions/<region>/`.

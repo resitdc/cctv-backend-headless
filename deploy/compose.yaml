@@ -1,0 +1,37 @@
+services:
+  cctv-backend-headless:
+    image: ghcr.io/resitdc/cctv-backend-headless:${IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: Containerfile
+    container_name: cctv-backend-headless
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    ports:
+      - "127.0.0.1:${PORT:-5555}:${PORT:-5555}"
+    volumes:
+      - ../cache:/app/cache:z
+      - ../settings.json:/app/settings.json:ro,z
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    mem_limit: 1g
+    stop_grace_period: 15s
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:'+(process.env.PORT||5555)+'/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

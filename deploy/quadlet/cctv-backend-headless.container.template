@@ -1,0 +1,48 @@
+[Unit]
+Description=CCTV Headless Backend (Podman Quadlet)
+Documentation=https://github.com/resitdc/cctv-backend-headless
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+ContainerName=__CONTAINER_NAME__
+Image=__IMAGE__
+AutoUpdate=registry
+Pull=missing
+
+# Bind loopback only so sibling services on the host (e.g. clear-assistant-v2)
+# can reach http://127.0.0.1:__PORT__/api/v1 without exposing CCTV publicly.
+PublishPort=127.0.0.1:__PORT__:__PORT__
+EnvironmentFile=__APP_DIR__/.env
+
+# Persistent camera metadata cache (7-day JSON + coords-override.json)
+Volume=__APP_DIR__/cache:/app/cache:z
+# Live-reloadable settings.json mounted read-only
+Volume=__APP_DIR__/settings.json:/app/settings.json:ro,z
+
+# Hardened runtime: read-only rootfs + RAM tmpfs for FFmpeg temp files
+ReadOnly=true
+Tmpfs=/tmp:rw,nosuid,nodev,size=256m
+NoNewPrivileges=true
+DropCapability=ALL
+__EXTRA_CONTAINER_OPTS__
+
+# Resource guardrails (FFmpeg bursts safely within 1 GiB / 256 PIDs)
+PodmanArgs=--memory=1g --memory-swap=1g --pids-limit=256 --stop-timeout=15
+
+# Healthcheck with automatic restart if Node stops responding
+HealthCmd=node -e "fetch('http://127.0.0.1:__PORT__/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+HealthInterval=30s
+HealthTimeout=5s
+HealthRetries=3
+HealthStartPeriod=10s
+HealthOnFailure=restart
+
+[Service]
+Restart=always
+RestartSec=5s
+TimeoutStartSec=120
+TimeoutStopSec=30
+
+[Install]
+WantedBy=__WANTED_BY__
