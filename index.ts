@@ -42,8 +42,22 @@ app.use((req: Request, res: Response, _next: NextFunction) => {
 
 app.use(errorHandler);
 
-app.listen(env.port, () => {
+const server = app.listen(env.port, "0.0.0.0", () => {
   console.log(
-    `\x1b[94mCCTV Backend started on\x1b[0m \x1b[92mhttp://localhost:${env.port}\x1b[0m`
+    `\x1b[94mCCTV Backend started on\x1b[0m \x1b[92mhttp://0.0.0.0:${env.port}\x1b[0m`
   );
 });
+
+const shutdown = (signal: string) => {
+  console.log(`[Server] Received ${signal}, shutting down gracefully...`);
+  server.close(() => {
+    process.exit(0);
+  });
+  setTimeout(() => {
+    console.warn("[Server] Forced exit after graceful shutdown timeout");
+    process.exit(1);
+  }, 10_000).unref();
+};
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));
