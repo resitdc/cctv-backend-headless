@@ -135,6 +135,8 @@ const buildInputArgs = (
 
 /**
  * Captures a single live frame from a CCTV stream as an image buffer.
+ * Never upscales low-resolution cameras (uses `min(iw, maxWidth)` with Lanczos)
+ * and applies subtle luma sharpening for crisp, artifact-free frames.
  */
 export const captureStreamScreenshot = async ({
   streamUrl,
@@ -145,20 +147,26 @@ export const captureStreamScreenshot = async ({
 }: FfmpegScreenshotParams): Promise<MediaCaptureOutput> => {
   const ext = format === "jpeg" ? "jpg" : format;
   const liveStartIndex = getSettings().capture.hlsLiveStartIndexScreenshot;
+  const maxWidth = width ?? 1920;
 
   return withTempFile(ext, async (outputPath) => {
     const args = buildInputArgs(streamUrl, headers, timeoutMs, liveStartIndex);
 
-    if (width) {
-      args.push("-vf", `scale=${width}:-2`);
-    }
+    // Preserve native resolution (never upscale SD cameras; cap HD cleanly via Lanczos)
+    // and apply gentle luma-only sharpening so edges/text stay crisp without halos.
+    args.push(
+      "-vf",
+      `scale='min(iw,${maxWidth})':-2:flags=lanczos,unsharp=5:5:0.5:5:5:0.0`
+    );
 
     args.push("-frames:v", "1");
 
     if (format === "jpeg") {
-      args.push("-q:v", "2");
+      args.push("-q:v", "1", "-qmin", "1");
+    } else if (format === "png") {
+      args.push("-compression_level", "6");
     } else if (format === "webp") {
-      args.push("-quality", "85");
+      args.push("-quality", "92");
     }
 
     args.push(outputPath);
@@ -178,6 +186,7 @@ export const captureStreamScreenshot = async ({
 
 /**
  * Captures a short live MP4 video clip (default 4 seconds) from a CCTV stream.
+ * Preserves native resolution up to `maxWidth` (default 1280px) with clean H.264 encoding.
  */
 export const captureStreamClip = async ({
   streamUrl,
@@ -187,16 +196,16 @@ export const captureStreamClip = async ({
   timeoutMs = getSettings().capture.timeoutMs,
 }: FfmpegClipParams): Promise<MediaCaptureOutput> => {
   const liveStartIndex = getSettings().capture.hlsLiveStartIndexClip;
+  const maxWidth = width ?? 1280;
 
   return withTempFile("mp4", async (outputPath) => {
     const args = buildInputArgs(streamUrl, headers, timeoutMs, liveStartIndex);
 
-    if (width) {
-      args.push("-vf", `scale=${width}:-2`);
-    } else {
-      // Ensure even dimensions for yuv420p H.264 compatibility across heterogeneous cameras.
-      args.push("-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2");
-    }
+    // Never upscale SD cameras; cleanly cap HD with Lanczos and guarantee even dimensions for yuv420p.
+    args.push(
+      "-vf",
+      `scale='min(iw,${maxWidth})':-2:flags=lanczos,scale=trunc(iw/2)*2:trunc(ih/2)*2`
+    );
 
     args.push(
       "-t",
@@ -204,7 +213,9 @@ export const captureStreamClip = async ({
       "-c:v",
       "libx264",
       "-preset",
-      "ultrafast",
+      "veryfast",
+      "-crf",
+      "20",
       "-pix_fmt",
       "yuv420p",
       "-movflags",
