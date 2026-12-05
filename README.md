@@ -33,7 +33,7 @@ npm run prod:start
 
 ## Production Deployment (Podman + GHCR)
 
-This repository ships with a multi-stage hardened [Containerfile](Containerfile), a GitHub Actions CI/CD workflow ([.github/workflows/container.yml](.github/workflows/container.yml)) that builds and publishes multi-arch (`linux/amd64`, `linux/arm64`) images to `ghcr.io/resitdc/cctv-backend-headless` with SLSA provenance attestation, and a [Podman Quadlet](deploy/quadlet/cctv-backend-headless.container.template) + [Makefile](Makefile) for zero-drift systemd deployments.
+This repository ships with a multi-stage hardened [Containerfile](Containerfile), a GitHub Actions CI/CD workflow ([.github/workflows/container.yml](.github/workflows/container.yml)) that builds and publishes `linux/amd64` images to `ghcr.io/resitdc/cctv-backend-headless` with GHA layer caching and SLSA provenance attestation, and a [Podman Quadlet](deploy/quadlet/cctv-backend-headless.container.template) + [Makefile](Makefile) for zero-drift systemd deployments.
 
 ### 1. First-Time Server Setup
 
