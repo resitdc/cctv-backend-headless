@@ -676,6 +676,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 108.6,
     citySuffix: "Kepulauan Bangka Belitung, Indonesia",
   },
+  {
+    region: "bbws-sumatera-8",
+    minLat: -4.95,
+    maxLat: -2.2,
+    minLng: 102.35,
+    maxLng: 105.6,
+    citySuffix: "Sumatera Selatan & Bengkulu, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
