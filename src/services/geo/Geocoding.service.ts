@@ -356,6 +356,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.16,
     citySuffix: "Kabupaten Purworejo, Jawa Tengah, Indonesia",
   },
+  {
+    region: "magelang",
+    minLat: -7.52,
+    maxLat: -7.42,
+    minLng: 110.18,
+    maxLng: 110.26,
+    citySuffix: "Kota Magelang, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
