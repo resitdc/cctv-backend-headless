@@ -276,6 +276,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.52,
     citySuffix: "Kota Semarang, Jawa Tengah, Indonesia",
   },
+  {
+    region: "surakarta",
+    minLat: -7.6,
+    maxLat: -7.52,
+    minLng: 110.77,
+    maxLng: 110.87,
+    citySuffix: "Kota Surakarta, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
