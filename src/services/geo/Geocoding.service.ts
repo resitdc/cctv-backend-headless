@@ -292,6 +292,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.55,
     citySuffix: "Kota Salatiga, Jawa Tengah, Indonesia",
   },
+  {
+    region: "pekalongan",
+    minLat: -6.93,
+    maxLat: -6.85,
+    minLng: 109.63,
+    maxLng: 109.72,
+    citySuffix: "Kota Pekalongan, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
