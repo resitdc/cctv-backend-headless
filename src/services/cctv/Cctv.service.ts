@@ -160,6 +160,9 @@ const REGION_HINT_RULES: RegionHintRule[] = [
   { phrase: "kab tuban", primary: ["tuban"] },
   { phrase: "kabupaten wonosobo", primary: ["wonosobo"] },
   { phrase: "kab wonosobo", primary: ["wonosobo"] },
+  { phrase: "kota yogyakarta", primary: ["yogyakarta"] },
+  { phrase: "kota jogja", primary: ["yogyakarta"] },
+  { phrase: "tugu jogja", primary: ["yogyakarta"], keepAsLocationToken: true },
   // Single-word city / regency names
   {
     phrase: "bandung",
@@ -348,6 +351,12 @@ const REGION_HINT_RULES: RegionHintRule[] = [
   { phrase: "wsb", primary: ["wonosobo"] },
   { phrase: "dieng", primary: ["wonosobo"], keepAsLocationToken: true },
   { phrase: "kertek", primary: ["wonosobo"], keepAsLocationToken: true },
+  { phrase: "yogyakarta", primary: ["yogyakarta"] },
+  { phrase: "jogja", primary: ["yogyakarta"] },
+  { phrase: "yogya", primary: ["yogyakarta"] },
+  { phrase: "jogjakota", primary: ["yogyakarta"] },
+  { phrase: "malioboro", primary: ["yogyakarta"], keepAsLocationToken: true },
+  { phrase: "kotabaru", primary: ["yogyakarta"], keepAsLocationToken: true },
 ];
 
 const QUERY_STOPWORDS = new Set([

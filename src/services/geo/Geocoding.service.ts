@@ -380,6 +380,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.35,
     citySuffix: "Kabupaten Kendal, Jawa Tengah, Indonesia",
   },
+  {
+    region: "yogyakarta",
+    minLat: -7.84,
+    maxLat: -7.76,
+    minLng: 110.34,
+    maxLng: 110.41,
+    citySuffix: "Kota Yogyakarta, DI Yogyakarta, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =

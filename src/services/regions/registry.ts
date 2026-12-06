@@ -42,6 +42,7 @@ import tasikmalayaKabRegionService from "./tasikmalaya-kab";
 import trenggalekRegionService from "./trenggalek";
 import tubanRegionService from "./tuban";
 import wonosoboRegionService from "./wonosobo";
+import yogyakartaRegionService from "./yogyakarta";
 
 const providers: IRegionProvider[] = [
   bandungRegionService,
@@ -85,6 +86,7 @@ const providers: IRegionProvider[] = [
   trenggalekRegionService,
   tubanRegionService,
   wonosoboRegionService,
+  yogyakartaRegionService,
 ];
 
 const providerMap = new Map<string, IRegionProvider>(
@@ -179,6 +181,12 @@ providerMap.set("tbn", tubanRegionService);
 providerMap.set("kabupaten-wonosobo", wonosoboRegionService);
 providerMap.set("kab-wonosobo", wonosoboRegionService);
 providerMap.set("wsb", wonosoboRegionService);
+providerMap.set("kota-yogyakarta", yogyakartaRegionService);
+providerMap.set("jogja", yogyakartaRegionService);
+providerMap.set("kota-jogja", yogyakartaRegionService);
+providerMap.set("yogya", yogyakartaRegionService);
+providerMap.set("jogjakota", yogyakartaRegionService);
+providerMap.set("yk", yogyakartaRegionService);
 
 export const getRegionProvider = (regionCode: string): IRegionProvider => {
   const normalized = regionCode.trim().toLowerCase();
@@ -498,5 +506,19 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "leksono",
     "sapuran",
     "selomerto",
+  ],
+  yogyakarta: [
+    "yogyakarta",
+    "kota yogyakarta",
+    "jogja",
+    "kota jogja",
+    "yogya",
+    "jogjakota",
+    "yk",
+    "malioboro",
+    "tugu jogja",
+    "kotabaru",
+    "prawirotaman",
+    "gondokusuman",
   ],
 };
