@@ -364,6 +364,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.26,
     citySuffix: "Kota Magelang, Jawa Tengah, Indonesia",
   },
+  {
+    region: "demak",
+    minLat: -7.12,
+    maxLat: -6.72,
+    minLng: 110.46,
+    maxLng: 110.85,
+    citySuffix: "Kabupaten Demak, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =

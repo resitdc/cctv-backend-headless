@@ -106,6 +106,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `cianjur` | `kabupaten-cianjur` | Kabupaten Cianjur | [atcs.cianjurkab.go.id](https://atcs.cianjurkab.go.id/) | 72 | Yes (70) | JSON API (`/get-maps`) + Ant Media HLS `.m3u8` |
 | `cimahi` | `kota-cimahi` | Kota Cimahi | [smartcity.cimahikota.go.id/cctv](https://smartcity.cimahikota.go.id/cctv) | 17 | Enriched + Reverse-Geocode Fallback | JSON API (`/api/v1/channels`) + go2rtc live `stream.mp4` |
 | `cirebon` | `kota-cirebon` | Kota Cirebon | [cctv.cirebonkota.go.id](https://cctv.cirebonkota.go.id/) | 23 | Yes (23) | JSON API (`/api/status`) + HLS `/hls/{slug}/index.m3u8` |
+| `demak` | `kabupaten-demak`, `kab-demak`, `dmk` | Kabupaten Demak | [demak.livecctv.id](https://demak.livecctv.id/) | 146 | Yes (146) | Server-rendered `window.pantauDemakMapConfig` JSON + HLS (MPEG-TS `dmk01` & MediaMTX LL-HLS fMP4 `dmk02`) |
 | `garut` | `kabupaten-garut`, `kab-garut` | Kabupaten Garut | [garutkab.go.id/cctv-secondary](https://www.garutkab.go.id/cctv-secondary) | 19 | Yes (19) | JSON API (`/api/cctv`) + Shinobi live fMP4 (`s.mp4`) |
 | `gresik` | `kabupaten-gresik`, `kab-gresik` | Kabupaten Gresik | [cctvkanjeng.gresikkab.go.id](https://cctvkanjeng.gresikkab.go.id/) | 95 | Yes (95) | JSON API (`/api/v1/public/markers?mode=per_device`) + on-demand HLS (`start`/`stop`) |
 | `jakarta` | — | DKI Jakarta | [jakcctv.jakarta.go.id](https://jakcctv.jakarta.go.id/) | 52 | Enriched + Reverse-Geocode Fallback | Paginated HTML cards (`/publik/data`) + fMP4 HLS (`/index.fmp4.m3u8`) |
@@ -136,7 +137,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `tuban` | `kabupaten-tuban`, `kab-tuban`, `tbn` | Kabupaten Tuban | [cctv.tubankab.go.id](https://cctv.tubankab.go.id/) | 25 | Yes (25) | GeoJSON API (`/api/geometries`) + tokenized HLS proxy (`/api/stream-token/{id}`) |
 | `wonosobo` | `kabupaten-wonosobo`, `kab-wonosobo`, `wsb` | Kabupaten Wonosobo | [cctv.wonosobokab.go.id](https://cctv.wonosobokab.go.id/) | 43 | Yes (43) | Paginated REST API (`/api/cctvs`) + tokenized Restreamer HLS (`.m3u8`/`.ts`) |
 
-Total across all 39 regions: **4,086 cameras** (3,696 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 40 regions: **4,232 cameras** (3,842 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.
