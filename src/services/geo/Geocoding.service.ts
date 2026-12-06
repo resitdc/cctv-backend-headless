@@ -420,6 +420,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 112.22,
     citySuffix: "Kabupaten Nganjuk, Jawa Timur, Indonesia",
   },
+  {
+    region: "bondowoso",
+    minLat: -8.1,
+    maxLat: -7.75,
+    minLng: 113.68,
+    maxLng: 114.22,
+    citySuffix: "Kabupaten Bondowoso, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
