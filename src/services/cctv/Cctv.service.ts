@@ -98,6 +98,7 @@ const REGION_HINT_RULES: RegionHintRule[] = [
   { phrase: "jakarta utara", primary: ["jakarta"] },
   { phrase: "kabupaten sumedang", primary: ["sumedang"] },
   { phrase: "kab sumedang", primary: ["sumedang"] },
+  { phrase: "kota tangerang", primary: ["tangerang"] },
   { phrase: "kabupaten tangerang", primary: ["tangerang-kab"] },
   { phrase: "kab tangerang", primary: ["tangerang-kab"] },
   { phrase: "kota tasikmalaya", primary: ["tasikmalaya"] },
@@ -121,7 +122,16 @@ const REGION_HINT_RULES: RegionHintRule[] = [
   { phrase: "jakut", primary: ["jakarta"] },
   { phrase: "sumedang", primary: ["sumedang"] },
   { phrase: "smd", primary: ["sumedang"] },
-  { phrase: "tangerang", primary: ["tangerang-kab"] },
+  {
+    phrase: "tangerang",
+    primary: ["tangerang"],
+    secondary: ["tangerang-kab"],
+  },
+  {
+    phrase: "tng",
+    primary: ["tangerang"],
+    secondary: ["tangerang-kab"],
+  },
   {
     phrase: "tasikmalaya",
     primary: ["tasikmalaya"],
