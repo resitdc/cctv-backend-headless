@@ -593,3 +593,317 @@ export const captureAxiosHlsClip = async ({
     timeoutMs,
   });
 };
+
+interface ParsedFmp4Segment {
+  url: string;
+  duration: number;
+}
+
+interface ParsedFmp4Playlist {
+  initUrl: string | null;
+  segments: ParsedFmp4Segment[];
+  independentPartUrls: string[];
+}
+
+const mergeResponseCookies = (
+  jar: Map<string, string>,
+  setCookieHeaders?: string[] | string
+): void => {
+  if (!setCookieHeaders) return;
+  const list = Array.isArray(setCookieHeaders)
+    ? setCookieHeaders
+    : [setCookieHeaders];
+  for (const entry of list) {
+    const first = entry.split(";")[0]?.trim();
+    if (!first) continue;
+    const eq = first.indexOf("=");
+    if (eq > 0) {
+      jar.set(first.slice(0, eq).trim(), first.slice(eq + 1).trim());
+    }
+  }
+};
+
+const formatCookieJar = (jar: Map<string, string>): string => {
+  return Array.from(jar.entries())
+    .map(([key, value]) => `${key}=${value}`)
+    .join("; ");
+};
+
+const parseFmp4MediaPlaylist = (
+  playlistText: string,
+  playlistUrl: string
+): ParsedFmp4Playlist => {
+  const lines = playlistText.split(/\r?\n/).map((line) => line.trim());
+  let initUrl: string | null = null;
+  const segments: ParsedFmp4Segment[] = [];
+  const independentPartUrls: string[] = [];
+
+  let pendingDuration = 2;
+  let nextIsGap = false;
+
+  for (const line of lines) {
+    if (!line) continue;
+
+    if (line.startsWith("#EXT-X-MAP:")) {
+      const uriMatch = line.match(/URI="([^"]+)"/i);
+      if (uriMatch?.[1]) {
+        initUrl = new URL(uriMatch[1], playlistUrl).toString();
+      }
+      continue;
+    }
+
+    if (line.startsWith("#EXT-X-PART:")) {
+      const uriMatch = line.match(/URI="([^"]+)"/i);
+      if (uriMatch?.[1] && /INDEPENDENT=YES/i.test(line)) {
+        independentPartUrls.push(new URL(uriMatch[1], playlistUrl).toString());
+      }
+      continue;
+    }
+
+    if (line === "#EXT-X-GAP") {
+      nextIsGap = true;
+      continue;
+    }
+
+    if (line.startsWith("#EXTINF:")) {
+      const value = Number(line.slice(8).split(",")[0]?.trim());
+      if (Number.isFinite(value) && value > 0) {
+        pendingDuration = value;
+      }
+      continue;
+    }
+
+    if (line.startsWith("#")) continue;
+
+    if (!nextIsGap && !/(^|\/)gap\.mp4(\?|$)/i.test(line)) {
+      segments.push({
+        url: new URL(line, playlistUrl).toString(),
+        duration: pendingDuration,
+      });
+    }
+    nextIsGap = false;
+    pendingDuration = 2;
+  }
+
+  return { initUrl, segments, independentPartUrls };
+};
+
+const fetchAxiosFmp4HlsBuffer = async ({
+  streamUrl,
+  headers,
+  httpsAgent,
+  timeoutMs = getSettings().capture.timeoutMs,
+  targetDurationSeconds,
+}: AxiosHlsCaptureParams & { targetDurationSeconds: number }): Promise<Buffer> => {
+  const requestTimeout = Math.min(timeoutMs, getSettings().upstream.requestTimeoutMs);
+  const deadline = Date.now() + Math.max(5000, timeoutMs - 4000);
+  const jar = new Map<string, string>();
+
+  const buildHeaders = (): Record<string, string> => {
+    const cookieStr = formatCookieJar(jar);
+    const merged: Record<string, string> = { ...(headers ?? {}) };
+    if (cookieStr) {
+      merged.Cookie = merged.Cookie ? `${merged.Cookie}; ${cookieStr}` : cookieStr;
+    }
+    return merged;
+  };
+
+  // Follow MediaMTX cookieCheck=1 -> hlsSession redirect dance cleanly per stream.
+  let currentUrl = streamUrl;
+  let masterBody = "";
+  for (let hop = 0; hop < 4; hop++) {
+    const res = await axios.get<string>(currentUrl, {
+      headers: buildHeaders(),
+      httpsAgent,
+      maxRedirects: 0,
+      responseType: "text",
+      timeout: requestTimeout,
+      validateStatus: () => true,
+    });
+    mergeResponseCookies(jar, res.headers["set-cookie"]);
+
+    if (res.status >= 300 && res.status < 400 && res.headers["location"]) {
+      currentUrl = new URL(res.headers["location"], currentUrl).toString();
+      continue;
+    }
+    if (res.status !== 200 || !String(res.data).includes("#EXTM3U")) {
+      throw new BadGatewayError(
+        `LL-HLS master playlist unavailable (HTTP ${res.status})`
+      );
+    }
+    masterBody = String(res.data);
+    break;
+  }
+
+  if (!masterBody) {
+    throw new BadGatewayError("LL-HLS master playlist exceeded redirect limit");
+  }
+
+  let variantUrl = currentUrl;
+  if (masterBody.includes("#EXT-X-STREAM-INF")) {
+    const variantLine = masterBody
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .find((line) => line && !line.startsWith("#"));
+    if (variantLine) {
+      variantUrl = new URL(variantLine, currentUrl).toString();
+    }
+  }
+
+  const fetchBinary = async (url: string): Promise<Buffer> => {
+    const res = await axios.get<ArrayBuffer>(url, {
+      headers: buildHeaders(),
+      httpsAgent,
+      responseType: "arraybuffer",
+      timeout: requestTimeout,
+      validateStatus: () => true,
+    });
+    if (res.status !== 200 || !res.data || res.data.byteLength === 0) {
+      throw new BadGatewayError(
+        `Failed to fetch LL-HLS media segment (HTTP ${res.status})`
+      );
+    }
+    return Buffer.from(res.data);
+  };
+
+  let initBuffer: Buffer | null = null;
+  const downloadedUrls = new Set<string>();
+  const segmentBuffers: Buffer[] = [];
+  let collectedSeconds = 0;
+
+  while (Date.now() < deadline) {
+    const playlistRes = await axios.get<string>(variantUrl, {
+      headers: buildHeaders(),
+      httpsAgent,
+      responseType: "text",
+      timeout: requestTimeout,
+      validateStatus: () => true,
+    });
+    mergeResponseCookies(jar, playlistRes.headers["set-cookie"]);
+
+    if (
+      playlistRes.status !== 200 ||
+      !String(playlistRes.data).includes("#EXTM3U")
+    ) {
+      throw new BadGatewayError(
+        `LL-HLS variant playlist unavailable (HTTP ${playlistRes.status})`
+      );
+    }
+
+    const parsed = parseFmp4MediaPlaylist(String(playlistRes.data), variantUrl);
+    if (!initBuffer && parsed.initUrl) {
+      initBuffer = await fetchBinary(parsed.initUrl);
+    }
+
+    if (targetDurationSeconds <= 1 && initBuffer) {
+      if (parsed.segments.length > 0) {
+        const latestSeg = parsed.segments[parsed.segments.length - 1];
+        const segBuf = await fetchBinary(latestSeg.url);
+        return Buffer.concat([initBuffer, segBuf]);
+      }
+      if (parsed.independentPartUrls.length > 0) {
+        const latestPart =
+          parsed.independentPartUrls[parsed.independentPartUrls.length - 1];
+        const partBuf = await fetchBinary(latestPart);
+        return Buffer.concat([initBuffer, partBuf]);
+      }
+    }
+
+    if (initBuffer && parsed.segments.length > 0) {
+      let selected: ParsedFmp4Segment[];
+      if (segmentBuffers.length === 0) {
+        selected = [];
+        let acc = 0;
+        for (let i = parsed.segments.length - 1; i >= 0; i--) {
+          selected.unshift(parsed.segments[i]);
+          acc += parsed.segments[i].duration;
+          if (acc >= targetDurationSeconds + 1) break;
+        }
+      } else {
+        selected = parsed.segments.filter((seg) => !downloadedUrls.has(seg.url));
+      }
+
+      for (const seg of selected) {
+        if (downloadedUrls.has(seg.url)) continue;
+        const buf = await fetchBinary(seg.url);
+        downloadedUrls.add(seg.url);
+        segmentBuffers.push(buf);
+        collectedSeconds += seg.duration;
+        if (collectedSeconds >= targetDurationSeconds + 0.5) break;
+      }
+
+      if (collectedSeconds >= targetDurationSeconds) {
+        return Buffer.concat([initBuffer, ...segmentBuffers]);
+      }
+    }
+
+    await sleepMs(800);
+  }
+
+  if (initBuffer && segmentBuffers.length > 0) {
+    return Buffer.concat([initBuffer, ...segmentBuffers]);
+  }
+
+  throw new BadGatewayError(
+    "LL-HLS stream did not yield live fMP4 media segments in time"
+  );
+};
+
+/**
+ * Fetches live MediaMTX LL-HLS (fMP4) segments over Node/axios (preserving per-stream
+ * cookieCheck/hlsSession cookies and skipping #EXT-X-GAP) and captures a single frame.
+ */
+export const captureAxiosFmp4HlsScreenshot = async ({
+  streamUrl,
+  headers,
+  httpsAgent,
+  format = getSettings().capture.defaultScreenshotFormat,
+  width,
+  timeoutMs = getSettings().capture.timeoutMs,
+}: AxiosHlsScreenshotParams): Promise<MediaCaptureOutput> => {
+  const fmp4Buffer = await fetchAxiosFmp4HlsBuffer({
+    streamUrl,
+    headers,
+    httpsAgent,
+    timeoutMs,
+    targetDurationSeconds: 0.5,
+  });
+
+  return captureBufferedScreenshot({
+    inputBuffer: fmp4Buffer,
+    inputExtension: "mp4",
+    inputFormat: "mp4",
+    format,
+    width,
+    timeoutMs,
+  });
+};
+
+/**
+ * Fetches live MediaMTX LL-HLS (fMP4) segments over Node/axios and transcodes an MP4 clip.
+ */
+export const captureAxiosFmp4HlsClip = async ({
+  streamUrl,
+  headers,
+  httpsAgent,
+  durationSeconds = getSettings().capture.defaultClipDurationSeconds,
+  width,
+  timeoutMs = getSettings().capture.timeoutMs,
+}: AxiosHlsClipParams): Promise<MediaCaptureOutput> => {
+  const fmp4Buffer = await fetchAxiosFmp4HlsBuffer({
+    streamUrl,
+    headers,
+    httpsAgent,
+    timeoutMs,
+    targetDurationSeconds: durationSeconds,
+  });
+
+  return captureBufferedClip({
+    inputBuffer: fmp4Buffer,
+    inputExtension: "mp4",
+    inputFormat: "mp4",
+    durationSeconds,
+    width,
+    timeoutMs,
+  });
+};
