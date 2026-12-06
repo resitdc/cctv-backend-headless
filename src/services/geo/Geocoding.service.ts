@@ -540,6 +540,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 100.46,
     citySuffix: "Kota Padang Panjang, Sumatera Barat, Indonesia",
   },
+  {
+    region: "pesisir-selatan",
+    minLat: -2.45,
+    maxLat: -1.03,
+    minLng: 100.38,
+    maxLng: 101.35,
+    citySuffix: "Kabupaten Pesisir Selatan, Sumatera Barat, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
