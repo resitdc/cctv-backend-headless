@@ -778,6 +778,7 @@ const fetchAxiosFmp4HlsBuffer = async ({
   const downloadedUrls = new Set<string>();
   const segmentBuffers: Buffer[] = [];
   let collectedSeconds = 0;
+  let emptyPlaylistRetries = 0;
 
   while (Date.now() < deadline) {
     const playlistRes = await axios.get<string>(variantUrl, {
@@ -793,6 +794,18 @@ const fetchAxiosFmp4HlsBuffer = async ({
       playlistRes.status !== 200 ||
       !String(playlistRes.data).includes("#EXTM3U")
     ) {
+      // On-demand LL-HLS servers (e.g. RTSPtoWeb) may briefly return an empty 200
+      // while resetting/warming the ring buffer on cold start.
+      if (
+        playlistRes.status === 200 &&
+        segmentBuffers.length === 0 &&
+        emptyPlaylistRetries < 4 &&
+        Date.now() + 1000 < deadline
+      ) {
+        emptyPlaylistRetries++;
+        await sleepMs(800);
+        continue;
+      }
       throw new BadGatewayError(
         `LL-HLS variant playlist unavailable (HTTP ${playlistRes.status})`
       );
@@ -800,20 +813,51 @@ const fetchAxiosFmp4HlsBuffer = async ({
 
     const parsed = parseFmp4MediaPlaylist(String(playlistRes.data), variantUrl);
     if (!initBuffer && parsed.initUrl) {
-      initBuffer = await fetchBinary(parsed.initUrl);
+      try {
+        initBuffer = await fetchBinary(parsed.initUrl);
+      } catch (err) {
+        if (
+          segmentBuffers.length === 0 &&
+          emptyPlaylistRetries < 4 &&
+          Date.now() + 1000 < deadline
+        ) {
+          emptyPlaylistRetries++;
+          await sleepMs(800);
+          continue;
+        }
+        throw err;
+      }
     }
 
     if (targetDurationSeconds <= 1 && initBuffer) {
       if (parsed.segments.length > 0) {
         const latestSeg = parsed.segments[parsed.segments.length - 1];
-        const segBuf = await fetchBinary(latestSeg.url);
-        return Buffer.concat([initBuffer, segBuf]);
+        try {
+          const segBuf = await fetchBinary(latestSeg.url);
+          return Buffer.concat([initBuffer, segBuf]);
+        } catch (err) {
+          if (emptyPlaylistRetries < 3 && Date.now() + 1000 < deadline) {
+            emptyPlaylistRetries++;
+            await sleepMs(800);
+            continue;
+          }
+          throw err;
+        }
       }
       if (parsed.independentPartUrls.length > 0) {
         const latestPart =
           parsed.independentPartUrls[parsed.independentPartUrls.length - 1];
-        const partBuf = await fetchBinary(latestPart);
-        return Buffer.concat([initBuffer, partBuf]);
+        try {
+          const partBuf = await fetchBinary(latestPart);
+          return Buffer.concat([initBuffer, partBuf]);
+        } catch (err) {
+          if (emptyPlaylistRetries < 3 && Date.now() + 1000 < deadline) {
+            emptyPlaylistRetries++;
+            await sleepMs(800);
+            continue;
+          }
+          throw err;
+        }
       }
     }
 
