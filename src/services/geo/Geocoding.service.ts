@@ -220,6 +220,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 112.07,
     citySuffix: "Kota Kediri, Jawa Timur, Indonesia",
   },
+  {
+    region: "mojokerto-kab",
+    minLat: -7.78,
+    maxLat: -7.31,
+    minLng: 112.33,
+    maxLng: 112.68,
+    citySuffix: "Kabupaten Mojokerto, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
