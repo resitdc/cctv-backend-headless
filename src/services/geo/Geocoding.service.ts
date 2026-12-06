@@ -316,6 +316,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.82,
     citySuffix: "Kabupaten Boyolali, Jawa Tengah, Indonesia",
   },
+  {
+    region: "jepara",
+    minLat: -6.82,
+    maxLat: -6.4,
+    minLng: 110.58,
+    maxLng: 111.02,
+    citySuffix: "Kabupaten Jepara, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
