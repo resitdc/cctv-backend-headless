@@ -348,6 +348,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.97,
     citySuffix: "Kabupaten Sukoharjo, Jawa Tengah, Indonesia",
   },
+  {
+    region: "purworejo",
+    minLat: -7.93,
+    maxLat: -7.52,
+    minLng: 109.78,
+    maxLng: 110.16,
+    citySuffix: "Kabupaten Purworejo, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
