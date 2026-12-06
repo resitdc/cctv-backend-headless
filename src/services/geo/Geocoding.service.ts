@@ -388,6 +388,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.41,
     citySuffix: "Kota Yogyakarta, DI Yogyakarta, Indonesia",
   },
+  {
+    region: "bantul",
+    minLat: -8.03,
+    maxLat: -7.78,
+    minLng: 110.19,
+    maxLng: 110.52,
+    citySuffix: "Kabupaten Bantul, DI Yogyakarta, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
