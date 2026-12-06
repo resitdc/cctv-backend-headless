@@ -22,6 +22,7 @@ import bondowosoRegionService from "./bondowoso";
 import boyolaliRegionService from "./boyolali";
 import bpjtTolRegionService from "./bpjt-tol";
 import bukittinggiRegionService from "./bukittinggi";
+import bwsSumatera5RegionService from "./bws-sumatera-5";
 import ciamisRegionService from "./ciamis";
 import cianjurRegionService from "./cianjur";
 import cimahiRegionService from "./cimahi";
@@ -105,6 +106,7 @@ const providers: IRegionProvider[] = [
   boyolaliRegionService,
   bpjtTolRegionService,
   bukittinggiRegionService,
+  bwsSumatera5RegionService,
   ciamisRegionService,
   cianjurRegionService,
   cimahiRegionService,
@@ -258,6 +260,11 @@ providerMap.set("trans-sumatera", bpjtTolRegionService);
 providerMap.set("trans-jawa", bpjtTolRegionService);
 providerMap.set("kota-bukittinggi", bukittinggiRegionService);
 providerMap.set("bkt", bukittinggiRegionService);
+providerMap.set("bws-sum5", bwsSumatera5RegionService);
+providerMap.set("padang-pariaman", bwsSumatera5RegionService);
+providerMap.set("kabupaten-padang-pariaman", bwsSumatera5RegionService);
+providerMap.set("kab-padang-pariaman", bwsSumatera5RegionService);
+providerMap.set("batang-anai", bwsSumatera5RegionService);
 providerMap.set("kabupaten-ciamis", ciamisRegionService);
 providerMap.set("kab-ciamis", ciamisRegionService);
 providerMap.set("kabupaten-cianjur", cianjurRegionService);
@@ -692,6 +699,18 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "birugo",
     "gaduik",
     "banto laweh",
+  ],
+  "bws-sumatera-5": [
+    "bws sumatera 5",
+    "bws sumatera v",
+    "bws sum5",
+    "padang pariaman",
+    "kabupaten padang pariaman",
+    "kab padang pariaman",
+    "batang anai",
+    "air dingin",
+    "batang kuranji",
+    "batang lembang",
   ],
   ciamis: ["ciamis", "kabupaten ciamis", "kab ciamis", "cms"],
   cianjur: [

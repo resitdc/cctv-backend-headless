@@ -684,6 +684,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 105.6,
     citySuffix: "Sumatera Selatan & Bengkulu, Indonesia",
   },
+  {
+    region: "bws-sumatera-5",
+    minLat: -1.15,
+    maxLat: 0.55,
+    minLng: 100.15,
+    maxLng: 100.85,
+    citySuffix: "Sumatera Barat, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
