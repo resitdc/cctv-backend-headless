@@ -556,6 +556,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 101.6,
     citySuffix: "Kota Pekanbaru, Riau, Indonesia",
   },
+  {
+    region: "batam",
+    minLat: 0.9,
+    maxLat: 1.22,
+    minLng: 103.88,
+    maxLng: 104.22,
+    citySuffix: "Kota Batam, Kepulauan Riau, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =

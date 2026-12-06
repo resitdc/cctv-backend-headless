@@ -7,6 +7,7 @@ import bandungKabRegionService from "./bandung-kab";
 import bangkalanRegionService from "./bangkalan";
 import bantulRegionService from "./bantul";
 import banyumasRegionService from "./banyumas";
+import batamRegionService from "./batam";
 import bekasiRegionService from "./bekasi";
 import bogorRegionService from "./bogor";
 import bondowosoRegionService from "./bondowoso";
@@ -72,6 +73,7 @@ const providers: IRegionProvider[] = [
   bangkalanRegionService,
   bantulRegionService,
   banyumasRegionService,
+  batamRegionService,
   bekasiRegionService,
   bogorRegionService,
   bondowosoRegionService,
@@ -150,6 +152,9 @@ providerMap.set("kabupaten-banyumas", banyumasRegionService);
 providerMap.set("kab-banyumas", banyumasRegionService);
 providerMap.set("bms", banyumasRegionService);
 providerMap.set("purwokerto", banyumasRegionService);
+providerMap.set("kota-batam", batamRegionService);
+providerMap.set("btm", batamRegionService);
+providerMap.set("bth", batamRegionService);
 providerMap.set("kota-bekasi", bekasiRegionService);
 providerMap.set("kota-bogor", bogorRegionService);
 providerMap.set("kabupaten-bondowoso", bondowosoRegionService);
@@ -386,6 +391,18 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "ajibarang",
     "baturraden",
     "wangon",
+  ],
+  batam: [
+    "batam",
+    "kota batam",
+    "btm",
+    "bth",
+    "batam center",
+    "engku putri",
+    "nagoya",
+    "sekupang",
+    "batu aji",
+    "barelang",
   ],
   bekasi: ["bekasi", "kota bekasi", "bks"],
   bogor: ["bogor", "kota bogor", "bgr"],
