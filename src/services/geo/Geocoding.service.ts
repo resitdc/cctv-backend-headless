@@ -93,6 +93,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     citySuffix: "Kota Cimahi, Jawa Barat, Indonesia",
   },
   {
+    region: "cirebon",
+    minLat: -6.8,
+    maxLat: -6.68,
+    minLng: 108.51,
+    maxLng: 108.6,
+    citySuffix: "Kota Cirebon, Jawa Barat, Indonesia",
+  },
+  {
     region: "bandung-barat",
     minLat: -7.12,
     maxLat: -6.68,
