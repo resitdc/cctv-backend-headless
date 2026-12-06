@@ -204,6 +204,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 112.7,
     citySuffix: "Kota Malang, Jawa Timur, Indonesia",
   },
+  {
+    region: "gresik",
+    minLat: -7.42,
+    maxLat: -6.85,
+    minLng: 112.35,
+    maxLng: 112.75,
+    citySuffix: "Kabupaten Gresik, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
