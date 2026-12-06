@@ -324,6 +324,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 111.02,
     citySuffix: "Kabupaten Jepara, Jawa Tengah, Indonesia",
   },
+  {
+    region: "wonosobo",
+    minLat: -7.65,
+    maxLat: -7.15,
+    minLng: 109.72,
+    maxLng: 110.12,
+    citySuffix: "Kabupaten Wonosobo, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =

@@ -130,8 +130,9 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `tasikmalaya-kab` | `kabupaten-tasikmalaya`, `tasik-kab` | Kabupaten Tasikmalaya | [cctv.tasikmalayakab.go.id](https://cctv.tasikmalayakab.go.id/) | 11 | Yes (7) | Server-rendered Inertia.js `props.cameras` + `/hls/{mediamtx_path}/index.m3u8` |
 | `trenggalek` | `kabupaten-trenggalek`, `kab-trenggalek`, `tgx` | Kabupaten Trenggalek | [tgxportal.trenggalekkab.go.id/cctv](https://tgxportal.trenggalekkab.go.id/cctv) | 19 | Enriched + Reverse-Geocode Fallback | Verified Wowza SMIL HLS catalog (`stream.trenggalekkab.go.id/live/smil:*.smil/playlist.m3u8`) |
 | `tuban` | `kabupaten-tuban`, `kab-tuban`, `tbn` | Kabupaten Tuban | [cctv.tubankab.go.id](https://cctv.tubankab.go.id/) | 25 | Yes (25) | GeoJSON API (`/api/geometries`) + tokenized HLS proxy (`/api/stream-token/{id}`) |
+| `wonosobo` | `kabupaten-wonosobo`, `kab-wonosobo`, `wsb` | Kabupaten Wonosobo | [cctv.wonosobokab.go.id](https://cctv.wonosobokab.go.id/) | 43 | Yes (43) | Paginated REST API (`/api/cctvs`) + tokenized Restreamer HLS (`.m3u8`/`.ts`) |
 
-Total across all 34 regions: **3,850 cameras** (3,461 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 35 regions: **3,893 cameras** (3,504 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.
