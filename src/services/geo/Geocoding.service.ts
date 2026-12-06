@@ -61,6 +61,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     citySuffix: "DKI Jakarta, Indonesia",
   },
   {
+    region: "bekasi",
+    minLat: -6.4,
+    maxLat: -6.16,
+    minLng: 106.9,
+    maxLng: 107.04,
+    citySuffix: "Kota Bekasi, Jawa Barat, Indonesia",
+  },
+  {
     region: "bogor",
     minLat: -6.68,
     maxLat: -6.51,
