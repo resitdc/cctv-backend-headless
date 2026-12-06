@@ -492,6 +492,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 109.85,
     citySuffix: "Kabupaten Kebumen, Jawa Tengah, Indonesia",
   },
+  {
+    region: "pematangsiantar",
+    minLat: 2.91,
+    maxLat: 3.03,
+    minLng: 99.02,
+    maxLng: 99.12,
+    citySuffix: "Kota Pematangsiantar, Sumatera Utara, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
