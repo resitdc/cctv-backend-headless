@@ -268,6 +268,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 111.77,
     citySuffix: "Kabupaten Ponorogo, Jawa Timur, Indonesia",
   },
+  {
+    region: "semarang",
+    minLat: -7.12,
+    maxLat: -6.92,
+    minLng: 110.26,
+    maxLng: 110.52,
+    citySuffix: "Kota Semarang, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =

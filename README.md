@@ -114,6 +114,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `malang` | `kota-malang`, `mlg` | Kota Malang | [cctv.malangkota.go.id](https://cctv.malangkota.go.id/sebaran-cctv) | 250 | Yes (250) | Cookie-bootstrapped JSON API (`POST /api/v2/get-cameras`) + cookie/referer-gated Ant Media HLS `.m3u8` |
 | `mojokerto-kab` | `kabupaten-mojokerto`, `kab-mojokerto`, `mojokerto` | Kabupaten Mojokerto | [dishubcctv.mojokertokab.go.id](https://dishubcctv.mojokertokab.go.id/) | 38 | Yes (38) | JSON API (`/api/master/perangkat/all-cctv`) + live FLV over WebSocket (`wss://`) |
 | `ponorogo` | `kabupaten-ponorogo`, `kab-ponorogo`, `prg` | Kabupaten Ponorogo | [gasta.ponorogo.go.id](https://gasta.ponorogo.go.id/) | 12 | Yes (12) | REST API (`/api/v1/cctv/cameras`) + signed go2rtc WebSocket-MSE (`fMP4`) |
+| `semarang` | `kota-semarang`, `smg` | Kota Semarang | [pantausemar.semarangkota.go.id](https://pantausemar.semarangkota.go.id/) | 1,924 | Yes (1,924) | Multi-category server-rendered `var cctvs` JSON + MediaMTX LL-HLS (fMP4) |
 | `situbondo` | `kabupaten-situbondo`, `kab-situbondo`, `stb` | Kabupaten Situbondo | [cctv.situbondokab.go.id](https://cctv.situbondokab.go.id/) | 31 | Yes (31) | Server-rendered `kameraList` JSON + tokenized MediaMTX LL-HLS (fMP4) |
 | `sukabumi-kab` | `kabupaten-sukabumi`, `sukabumi` | Kabupaten Sukabumi | [cctv-dishub.sukabumikab.go.id](https://cctv-dishub.sukabumikab.go.id/) | 19 | Yes (19) | Server-rendered `cams` + `data` JS arrays + HLS `/hls/*/stream.m3u8` |
 | `sumedang` | `kabupaten-sumedang` | Kabupaten Sumedang | [atcs.sumedangkab.go.id/cctv](https://atcs.sumedangkab.go.id/cctv) | 39 | Yes (39) | REST API (`/api/v1/public/cameras`) + standby playlist or on-demand `stream-sessions` with `atcs_public` cookie |
@@ -124,7 +125,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `trenggalek` | `kabupaten-trenggalek`, `kab-trenggalek`, `tgx` | Kabupaten Trenggalek | [tgxportal.trenggalekkab.go.id/cctv](https://tgxportal.trenggalekkab.go.id/cctv) | 19 | Enriched + Reverse-Geocode Fallback | Verified Wowza SMIL HLS catalog (`stream.trenggalekkab.go.id/live/smil:*.smil/playlist.m3u8`) |
 | `tuban` | `kabupaten-tuban`, `kab-tuban`, `tbn` | Kabupaten Tuban | [cctv.tubankab.go.id](https://cctv.tubankab.go.id/) | 25 | Yes (25) | GeoJSON API (`/api/geometries`) + tokenized HLS proxy (`/api/stream-token/{id}`) |
 
-Total across all 27 regions: **1,585 cameras** (1,368 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 28 regions: **3,509 cameras** (3,292 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.
