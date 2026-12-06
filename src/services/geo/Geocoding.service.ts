@@ -244,6 +244,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 114.48,
     citySuffix: "Kabupaten Situbondo, Jawa Timur, Indonesia",
   },
+  {
+    region: "tuban",
+    minLat: -7.19,
+    maxLat: -6.75,
+    minLng: 111.6,
+    maxLng: 112.22,
+    citySuffix: "Kabupaten Tuban, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =

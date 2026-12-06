@@ -25,6 +25,7 @@ import tangerangRegionService from "./tangerang";
 import tangerangKabRegionService from "./tangerang-kab";
 import tasikmalayaRegionService from "./tasikmalaya";
 import tasikmalayaKabRegionService from "./tasikmalaya-kab";
+import tubanRegionService from "./tuban";
 
 const providers: IRegionProvider[] = [
   bandungRegionService,
@@ -51,6 +52,7 @@ const providers: IRegionProvider[] = [
   tangerangKabRegionService,
   tasikmalayaRegionService,
   tasikmalayaKabRegionService,
+  tubanRegionService,
 ];
 
 const providerMap = new Map<string, IRegionProvider>(
@@ -97,6 +99,9 @@ providerMap.set("kota-tasikmalaya", tasikmalayaRegionService);
 providerMap.set("tasik", tasikmalayaRegionService);
 providerMap.set("kabupaten-tasikmalaya", tasikmalayaKabRegionService);
 providerMap.set("tasik-kab", tasikmalayaKabRegionService);
+providerMap.set("kabupaten-tuban", tubanRegionService);
+providerMap.set("kab-tuban", tubanRegionService);
+providerMap.set("tbn", tubanRegionService);
 
 export const getRegionProvider = (regionCode: string): IRegionProvider => {
   const normalized = regionCode.trim().toLowerCase();
@@ -272,5 +277,15 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "kab tasikmalaya",
     "tasik kab",
     "singaparna",
+  ],
+  tuban: [
+    "tuban",
+    "kabupaten tuban",
+    "kab tuban",
+    "tbn",
+    "jenu",
+    "palang",
+    "merakurak",
+    "semanding",
   ],
 };
