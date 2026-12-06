@@ -468,6 +468,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 111.27,
     citySuffix: "Kabupaten Wonogiri, Jawa Tengah, Indonesia",
   },
+  {
+    region: "pekalongan-kab",
+    minLat: -7.23,
+    maxLat: -6.86,
+    minLng: 109.48,
+    maxLng: 109.78,
+    citySuffix: "Kabupaten Pekalongan, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
