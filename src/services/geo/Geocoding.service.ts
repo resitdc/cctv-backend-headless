@@ -452,6 +452,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 109.63,
     citySuffix: "Kabupaten Pemalang, Jawa Tengah, Indonesia",
   },
+  {
+    region: "grobogan",
+    minLat: -7.3,
+    maxLat: -6.92,
+    minLng: 110.52,
+    maxLng: 111.27,
+    citySuffix: "Kabupaten Grobogan, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
