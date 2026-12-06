@@ -33,6 +33,7 @@ import malangRegionService from "./malang";
 import mojokertoKabRegionService from "./mojokerto-kab";
 import nganjukRegionService from "./nganjuk";
 import pekalonganRegionService from "./pekalongan";
+import pekalonganKabRegionService from "./pekalongan-kab";
 import pemalangRegionService from "./pemalang";
 import ponorogoRegionService from "./ponorogo";
 import purworejoRegionService from "./purworejo";
@@ -87,6 +88,7 @@ const providers: IRegionProvider[] = [
   mojokertoKabRegionService,
   nganjukRegionService,
   pekalonganRegionService,
+  pekalonganKabRegionService,
   pemalangRegionService,
   ponorogoRegionService,
   purworejoRegionService,
@@ -185,6 +187,9 @@ providerMap.set("kab-nganjuk", nganjukRegionService);
 providerMap.set("ngk", nganjukRegionService);
 providerMap.set("kota-pekalongan", pekalonganRegionService);
 providerMap.set("pkl", pekalonganRegionService);
+providerMap.set("kabupaten-pekalongan", pekalonganKabRegionService);
+providerMap.set("kab-pekalongan", pekalonganKabRegionService);
+providerMap.set("kajen", pekalonganKabRegionService);
 providerMap.set("kabupaten-pemalang", pemalangRegionService);
 providerMap.set("kab-pemalang", pemalangRegionService);
 providerMap.set("pml", pemalangRegionService);
@@ -515,6 +520,14 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "prambon",
   ],
   pekalongan: ["pekalongan", "kota pekalongan", "pkl"],
+  "pekalongan-kab": [
+    "kabupaten pekalongan",
+    "kab pekalongan",
+    "kajen",
+    "bojong",
+    "wiradesa",
+    "kedungwuni",
+  ],
   pemalang: [
     "pemalang",
     "kabupaten pemalang",
