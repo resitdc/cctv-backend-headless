@@ -11,6 +11,7 @@ import bekasiRegionService from "./bekasi";
 import bogorRegionService from "./bogor";
 import bondowosoRegionService from "./bondowoso";
 import boyolaliRegionService from "./boyolali";
+import bukittinggiRegionService from "./bukittinggi";
 import ciamisRegionService from "./ciamis";
 import cianjurRegionService from "./cianjur";
 import cimahiRegionService from "./cimahi";
@@ -70,6 +71,7 @@ const providers: IRegionProvider[] = [
   bogorRegionService,
   bondowosoRegionService,
   boyolaliRegionService,
+  bukittinggiRegionService,
   ciamisRegionService,
   cianjurRegionService,
   cimahiRegionService,
@@ -146,6 +148,8 @@ providerMap.set("bws", bondowosoRegionService);
 providerMap.set("kabupaten-boyolali", boyolaliRegionService);
 providerMap.set("kab-boyolali", boyolaliRegionService);
 providerMap.set("byl", boyolaliRegionService);
+providerMap.set("kota-bukittinggi", bukittinggiRegionService);
+providerMap.set("bkt", bukittinggiRegionService);
 providerMap.set("kabupaten-ciamis", ciamisRegionService);
 providerMap.set("kab-ciamis", ciamisRegionService);
 providerMap.set("kabupaten-cianjur", cianjurRegionService);
@@ -379,6 +383,18 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "ampel",
     "cepogo",
     "simo",
+  ],
+  bukittinggi: [
+    "bukittinggi",
+    "kota bukittinggi",
+    "bukit tinggi",
+    "bkt",
+    "jam gadang",
+    "pasar banto",
+    "mandiangin",
+    "birugo",
+    "gaduik",
+    "banto laweh",
   ],
   ciamis: ["ciamis", "kabupaten ciamis", "kab ciamis", "cms"],
   cianjur: [
