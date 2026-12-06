@@ -420,7 +420,11 @@ const parseMpegTsPlaylist = (
   for (const line of lines) {
     if (!line) continue;
     if (line.startsWith("#EXTINF:")) {
-      const value = Number(line.slice(8).split(",")[0]?.trim());
+      const rawInf = line.slice(8).trim();
+      const commaDecimal = rawInf.match(/^(\d+),(\d+)(?:,|$)/);
+      const value = commaDecimal
+        ? Number(`${commaDecimal[1]}.${commaDecimal[2]}`)
+        : Number(rawInf.split(",")[0]?.trim());
       if (Number.isFinite(value) && value > 0) {
         pendingDuration = value;
       }
@@ -666,7 +670,11 @@ const parseFmp4MediaPlaylist = (
     }
 
     if (line.startsWith("#EXTINF:")) {
-      const value = Number(line.slice(8).split(",")[0]?.trim());
+      const rawInf = line.slice(8).trim();
+      const commaDecimal = rawInf.match(/^(\d+),(\d+)(?:,|$)/);
+      const value = commaDecimal
+        ? Number(`${commaDecimal[1]}.${commaDecimal[2]}`)
+        : Number(rawInf.split(",")[0]?.trim());
       if (Number.isFinite(value) && value > 0) {
         pendingDuration = value;
       }
