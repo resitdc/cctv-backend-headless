@@ -332,6 +332,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.12,
     citySuffix: "Kabupaten Wonosobo, Jawa Tengah, Indonesia",
   },
+  {
+    region: "karanganyar",
+    minLat: -7.82,
+    maxLat: -7.45,
+    minLng: 110.7,
+    maxLng: 111.22,
+    citySuffix: "Kabupaten Karanganyar, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
