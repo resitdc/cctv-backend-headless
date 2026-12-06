@@ -300,6 +300,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 109.72,
     citySuffix: "Kota Pekalongan, Jawa Tengah, Indonesia",
   },
+  {
+    region: "klaten",
+    minLat: -7.83,
+    maxLat: -7.54,
+    minLng: 110.48,
+    maxLng: 110.8,
+    citySuffix: "Kabupaten Klaten, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
