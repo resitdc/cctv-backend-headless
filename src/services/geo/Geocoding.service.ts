@@ -308,6 +308,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.8,
     citySuffix: "Kabupaten Klaten, Jawa Tengah, Indonesia",
   },
+  {
+    region: "boyolali",
+    minLat: -7.62,
+    maxLat: -7.23,
+    minLng: 110.37,
+    maxLng: 110.82,
+    citySuffix: "Kabupaten Boyolali, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
