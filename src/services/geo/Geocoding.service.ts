@@ -260,6 +260,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 111.88,
     citySuffix: "Kabupaten Trenggalek, Jawa Timur, Indonesia",
   },
+  {
+    region: "ponorogo",
+    minLat: -8.13,
+    maxLat: -7.75,
+    minLng: 111.12,
+    maxLng: 111.77,
+    citySuffix: "Kabupaten Ponorogo, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
