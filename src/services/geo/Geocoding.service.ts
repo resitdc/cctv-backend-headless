@@ -700,6 +700,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 114.52,
     citySuffix: "Kabupaten Banyuwangi, Jawa Timur, Indonesia",
   },
+  {
+    region: "banten",
+    minLat: -7.05,
+    maxLat: -5.85,
+    minLng: 105.1,
+    maxLng: 106.75,
+    citySuffix: "Provinsi Banten, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
