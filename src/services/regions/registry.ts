@@ -70,6 +70,7 @@ import tasikmalayaRegionService from "./tasikmalaya";
 import tasikmalayaKabRegionService from "./tasikmalaya-kab";
 import trenggalekRegionService from "./trenggalek";
 import tubanRegionService from "./tuban";
+import tulungagungRegionService from "./tulungagung";
 import wonogiriRegionService from "./wonogiri";
 import wonosoboRegionService from "./wonosobo";
 import yogyakartaRegionService from "./yogyakarta";
@@ -144,6 +145,7 @@ const providers: IRegionProvider[] = [
   tasikmalayaKabRegionService,
   trenggalekRegionService,
   tubanRegionService,
+  tulungagungRegionService,
   wonogiriRegionService,
   wonosoboRegionService,
   yogyakartaRegionService,
@@ -333,6 +335,9 @@ providerMap.set("tgx", trenggalekRegionService);
 providerMap.set("kabupaten-tuban", tubanRegionService);
 providerMap.set("kab-tuban", tubanRegionService);
 providerMap.set("tbn", tubanRegionService);
+providerMap.set("kabupaten-tulungagung", tulungagungRegionService);
+providerMap.set("kab-tulungagung", tulungagungRegionService);
+providerMap.set("tlg", tulungagungRegionService);
 providerMap.set("kabupaten-wonogiri", wonogiriRegionService);
 providerMap.set("kab-wonogiri", wonogiriRegionService);
 providerMap.set("wng", wonogiriRegionService);
@@ -966,6 +971,16 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "palang",
     "merakurak",
     "semanding",
+  ],
+  tulungagung: [
+    "tulungagung",
+    "kabupaten tulungagung",
+    "kab tulungagung",
+    "tlg",
+    "ngunut",
+    "lembupeteng",
+    "kedungwaru",
+    "boyolangu",
   ],
   wonogiri: [
     "wonogiri",

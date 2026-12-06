@@ -612,6 +612,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 111.52,
     citySuffix: "Kabupaten Magetan, Jawa Timur, Indonesia",
   },
+  {
+    region: "tulungagung",
+    minLat: -8.38,
+    maxLat: -7.9,
+    minLng: 111.72,
+    maxLng: 112.16,
+    citySuffix: "Kabupaten Tulungagung, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
