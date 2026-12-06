@@ -84,6 +84,11 @@ interface RegionHintRule {
 
 const REGION_HINT_RULES: RegionHintRule[] = [
   // Multi-word rules first (longest match priority)
+  { phrase: "kota bandar lampung", primary: ["bandar-lampung"] },
+  { phrase: "bandar lampung", primary: ["bandar-lampung"] },
+  { phrase: "tanjung karang", primary: ["bandar-lampung"], keepAsLocationToken: true },
+  { phrase: "teluk betung", primary: ["bandar-lampung"], keepAsLocationToken: true },
+  { phrase: "way halim", primary: ["bandar-lampung"], keepAsLocationToken: true },
   { phrase: "kabupaten bandung barat", primary: ["bandung-barat"] },
   { phrase: "kab bandung barat", primary: ["bandung-barat"] },
   { phrase: "bandung barat", primary: ["bandung-barat"] },
@@ -208,6 +213,11 @@ const REGION_HINT_RULES: RegionHintRule[] = [
   { phrase: "kota jogja", primary: ["yogyakarta"] },
   { phrase: "tugu jogja", primary: ["yogyakarta"], keepAsLocationToken: true },
   // Single-word city / regency names
+  { phrase: "bandarlampung", primary: ["bandar-lampung"] },
+  { phrase: "bdl", primary: ["bandar-lampung"] },
+  { phrase: "tanjungkarang", primary: ["bandar-lampung"], keepAsLocationToken: true },
+  { phrase: "kedaton", primary: ["bandar-lampung"], keepAsLocationToken: true },
+  { phrase: "rajabasa", primary: ["bandar-lampung"], keepAsLocationToken: true },
   {
     phrase: "bandung",
     primary: ["bandung"],
