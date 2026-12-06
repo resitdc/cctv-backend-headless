@@ -13,6 +13,7 @@ import bangkalanRegionService from "./bangkalan";
 import bantulRegionService from "./bantul";
 import banyumasRegionService from "./banyumas";
 import batamRegionService from "./batam";
+import bbwsSumatera8RegionService from "./bbws-sumatera-8";
 import bekasiRegionService from "./bekasi";
 import bengkuluRegionService from "./bengkulu";
 import binaMargaNonTolRegionService from "./binamarga-nontol";
@@ -95,6 +96,7 @@ const providers: IRegionProvider[] = [
   bantulRegionService,
   banyumasRegionService,
   batamRegionService,
+  bbwsSumatera8RegionService,
   bekasiRegionService,
   bengkuluRegionService,
   binaMargaNonTolRegionService,
@@ -224,6 +226,15 @@ providerMap.set("purwokerto", banyumasRegionService);
 providerMap.set("kota-batam", batamRegionService);
 providerMap.set("btm", batamRegionService);
 providerMap.set("bth", batamRegionService);
+providerMap.set("bbws-sum8", bbwsSumatera8RegionService);
+providerMap.set("sumatera-selatan", bbwsSumatera8RegionService);
+providerMap.set("sumsel", bbwsSumatera8RegionService);
+providerMap.set("kepahiang", bbwsSumatera8RegionService);
+providerMap.set("kabupaten-kepahiang", bbwsSumatera8RegionService);
+providerMap.set("empat-lawang", bbwsSumatera8RegionService);
+providerMap.set("kabupaten-empat-lawang", bbwsSumatera8RegionService);
+providerMap.set("oku-selatan", bbwsSumatera8RegionService);
+providerMap.set("musi-rawas-utara", bbwsSumatera8RegionService);
 providerMap.set("kota-bekasi", bekasiRegionService);
 providerMap.set("kota-bengkulu", bengkuluRegionService);
 providerMap.set("bgl", bengkuluRegionService);
@@ -588,6 +599,26 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "sekupang",
     "batu aji",
     "barelang",
+  ],
+  "bbws-sumatera-8": [
+    "bbws sumatera 8",
+    "bbws sumatera viii",
+    "bbws sum8",
+    "sumatera selatan",
+    "sumsel",
+    "kepahiang",
+    "kabupaten kepahiang",
+    "empat lawang",
+    "kabupaten empat lawang",
+    "oku selatan",
+    "musi rawas utara",
+    "sungai musi",
+    "das musi",
+    "sungai komering",
+    "sungai padang",
+    "muara tiku",
+    "buluh cawang",
+    "damarpura",
   ],
   bekasi: ["bekasi", "kota bekasi", "bks"],
   bengkulu: [
