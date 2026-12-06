@@ -84,6 +84,8 @@ interface RegionHintRule {
 
 const REGION_HINT_RULES: RegionHintRule[] = [
   // Multi-word rules first (longest match priority)
+  { phrase: "kabupaten asahan", primary: ["asahan"] },
+  { phrase: "kab asahan", primary: ["asahan"] },
   { phrase: "kota bandar lampung", primary: ["bandar-lampung"] },
   { phrase: "bandar lampung", primary: ["bandar-lampung"] },
   { phrase: "tanjung karang", primary: ["bandar-lampung"], keepAsLocationToken: true },
@@ -217,6 +219,8 @@ const REGION_HINT_RULES: RegionHintRule[] = [
   { phrase: "kota jogja", primary: ["yogyakarta"] },
   { phrase: "tugu jogja", primary: ["yogyakarta"], keepAsLocationToken: true },
   // Single-word city / regency names
+  { phrase: "asahan", primary: ["asahan"] },
+  { phrase: "kisaran", primary: ["asahan"], keepAsLocationToken: true },
   { phrase: "bandarlampung", primary: ["bandar-lampung"] },
   { phrase: "bdl", primary: ["bandar-lampung"] },
   { phrase: "tanjungkarang", primary: ["bandar-lampung"], keepAsLocationToken: true },

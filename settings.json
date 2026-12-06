@@ -5,6 +5,7 @@
     "defaultTtlDays": 7,
     "maxMemoryEntries": 100,
     "regionTtlDays": {
+      "asahan": 7,
       "bandar-lampung": 7,
       "bandung": 7,
       "bandung-barat": 7,

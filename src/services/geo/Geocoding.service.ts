@@ -588,6 +588,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 105.16,
     citySuffix: "Kabupaten Pringsewu, Lampung, Indonesia",
   },
+  {
+    region: "asahan",
+    minLat: 2.52,
+    maxLat: 3.22,
+    minLng: 99.18,
+    maxLng: 100.02,
+    citySuffix: "Kabupaten Asahan, Sumatera Utara, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
