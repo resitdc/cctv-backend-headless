@@ -460,6 +460,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 111.27,
     citySuffix: "Kabupaten Grobogan, Jawa Tengah, Indonesia",
   },
+  {
+    region: "wonogiri",
+    minLat: -8.22,
+    maxLat: -7.72,
+    minLng: 110.68,
+    maxLng: 111.27,
+    citySuffix: "Kabupaten Wonogiri, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
