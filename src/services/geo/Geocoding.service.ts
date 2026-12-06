@@ -500,6 +500,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 99.12,
     citySuffix: "Kota Pematangsiantar, Sumatera Utara, Indonesia",
   },
+  {
+    region: "palembang",
+    minLat: -3.12,
+    maxLat: -2.84,
+    minLng: 104.6,
+    maxLng: 104.88,
+    citySuffix: "Kota Palembang, Sumatera Selatan, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
