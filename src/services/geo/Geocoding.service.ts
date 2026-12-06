@@ -412,6 +412,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 108.58,
     citySuffix: "Kabupaten Indramayu, Jawa Barat, Indonesia",
   },
+  {
+    region: "nganjuk",
+    minLat: -7.84,
+    maxLat: -7.32,
+    minLng: 111.73,
+    maxLng: 112.22,
+    citySuffix: "Kabupaten Nganjuk, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
