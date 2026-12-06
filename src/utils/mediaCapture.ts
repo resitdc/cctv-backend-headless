@@ -451,6 +451,26 @@ const fetchAxiosHlsTsBuffer = async ({
 }: AxiosHlsCaptureParams & { targetDurationSeconds: number }): Promise<Buffer> => {
   const requestTimeout = Math.min(timeoutMs, getSettings().upstream.requestTimeoutMs);
   const deadline = Date.now() + Math.max(4000, timeoutMs - 4000);
+  const jar = new Map<string, string>();
+  const baseHeaders: Record<string, string> = {};
+  for (const [key, value] of Object.entries(headers || {})) {
+    if (key.toLowerCase() === "cookie") {
+      for (const pair of value.split(";")) {
+        const trimmed = pair.trim();
+        const eq = trimmed.indexOf("=");
+        if (eq > 0) {
+          jar.set(trimmed.slice(0, eq).trim(), trimmed.slice(eq + 1).trim());
+        }
+      }
+    } else if (value) {
+      baseHeaders[key] = value;
+    }
+  }
+  const buildHeaders = (): Record<string, string> => {
+    const cookieHeader = formatCookieJar(jar);
+    return cookieHeader ? { ...baseHeaders, Cookie: cookieHeader } : baseHeaders;
+  };
+
   const downloadedUrls = new Set<string>();
   const chunks: Buffer[] = [];
   let collectedSeconds = 0;
@@ -458,12 +478,13 @@ const fetchAxiosHlsTsBuffer = async ({
 
   while (collectedSeconds < targetDurationSeconds) {
     const playlistRes = await axios.get<string>(mediaPlaylistUrl, {
-      headers,
+      headers: buildHeaders(),
       httpsAgent,
       responseType: "text",
       timeout: requestTimeout,
       validateStatus: () => true,
     });
+    mergeResponseCookies(jar, playlistRes.headers["set-cookie"]);
 
     if (playlistRes.status !== 200 || !String(playlistRes.data).includes("#EXTM3U")) {
       throw new BadGatewayError(
@@ -509,12 +530,13 @@ const fetchAxiosHlsTsBuffer = async ({
     for (const seg of selected) {
       if (downloadedUrls.has(seg.url)) continue;
       const segRes = await axios.get<ArrayBuffer>(seg.url, {
-        headers,
+        headers: buildHeaders(),
         httpsAgent,
         responseType: "arraybuffer",
         timeout: requestTimeout,
         validateStatus: () => true,
       });
+      mergeResponseCookies(jar, segRes.headers["set-cookie"]);
       if (segRes.status !== 200 || !segRes.data || segRes.data.byteLength === 0) {
         throw new BadGatewayError(
           `Failed to fetch HLS segment (HTTP ${segRes.status})`
