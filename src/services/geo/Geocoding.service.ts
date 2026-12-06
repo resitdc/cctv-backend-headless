@@ -628,6 +628,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.35,
     citySuffix: "Kabupaten Temanggung, Jawa Tengah, Indonesia",
   },
+  {
+    region: "rembang",
+    minLat: -6.95,
+    maxLat: -6.62,
+    minLng: 111.2,
+    maxLng: 111.72,
+    citySuffix: "Kabupaten Rembang, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
