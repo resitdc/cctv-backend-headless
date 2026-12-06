@@ -1,6 +1,7 @@
 import { RegionInfo } from "@dataTypes/cctv.types";
 import { NotFoundError } from "@utils/errors";
 import { IRegionProvider } from "./base/RegionProvider.interface";
+import asahanRegionService from "./asahan";
 import bandarLampungRegionService from "./bandar-lampung";
 import bandungRegionService from "./bandung";
 import bandungBaratRegionService from "./bandung-barat";
@@ -70,6 +71,7 @@ import wonosoboRegionService from "./wonosobo";
 import yogyakartaRegionService from "./yogyakarta";
 
 const providers: IRegionProvider[] = [
+  asahanRegionService,
   bandarLampungRegionService,
   bandungRegionService,
   bandungBaratRegionService,
@@ -144,6 +146,10 @@ const providerMap = new Map<string, IRegionProvider>(
 );
 
 // Convenience aliases for region URLs while keeping canonical listRegions() clean.
+providerMap.set("kabupaten-asahan", asahanRegionService);
+providerMap.set("kab-asahan", asahanRegionService);
+providerMap.set("kisaran", asahanRegionService);
+providerMap.set("ash", asahanRegionService);
 providerMap.set("bandarlampung", bandarLampungRegionService);
 providerMap.set("kota-bandar-lampung", bandarLampungRegionService);
 providerMap.set("kota-bandarlampung", bandarLampungRegionService);
@@ -357,6 +363,15 @@ export const resolveRegionProviders = (
 };
 
 export const REGION_ALIASES: Record<string, string[]> = {
+  asahan: [
+    "asahan",
+    "kabupaten asahan",
+    "kab asahan",
+    "kisaran",
+    "ash",
+    "simpang bunut",
+    "simpang kawat",
+  ],
   "bandar-lampung": [
     "bandar lampung",
     "kota bandar lampung",
