@@ -98,6 +98,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | --- | --- | --- | --- | ---: | --- | --- |
 | `bandung` | — | Kota Bandung | [pelindung.bandung.go.id](https://pelindung.bandung.go.id/) | 436 | Yes (435) | JSON API (`/api/cek`) + HLS `.m3u8` |
 | `bandung-barat` | `kabupaten-bandung-barat`, `kbb` | Kabupaten Bandung Barat | [atcs.bandungbaratkab.go.id](https://atcs.bandungbaratkab.go.id/) | 58 | Yes (58) | JSON API (`/get-cctv`) + UrbanAccess `/memfs/*.m3u8` |
+| `bandung-kab` | `kabupaten-bandung`, `kab-bandung` | Kabupaten Bandung | [dishub.bandungkab.go.id/cctv](https://dishub.bandungkab.go.id/cctv/) | 12 | Yes (12) | Server-rendered `cctvData` JS array + Shinobi HLS `.m3u8` |
 | `bekasi` | `kota-bekasi` | Kota Bekasi | [bekasikota.go.id/cctv](https://bekasikota.go.id/cctv) | 24 | Enriched + Reverse-Geocode Fallback | JSON API (`/api/cctv`) + HLS `.m3u8` |
 | `bogor` | `kota-bogor` | Kota Bogor | [bsw.kotabogor.go.id/cctv](https://bsw.kotabogor.go.id/cctv) | 128 | Enriched + Reverse-Geocode Fallback | Server-rendered HTML list + lazy detail `/cctv/{id}/detail` resolution |
 | `jakarta` | — | DKI Jakarta | [jakcctv.jakarta.go.id](https://jakcctv.jakarta.go.id/) | 52 | Enriched + Reverse-Geocode Fallback | Paginated HTML cards (`/publik/data`) + fMP4 HLS (`/index.fmp4.m3u8`) |
@@ -107,7 +108,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `tasikmalaya` | `kota-tasikmalaya`, `tasik` | Kota Tasikmalaya | [atcs.tasikmalayakota.go.id](https://atcs.tasikmalayakota.go.id/) | 20 | Yes (20) | Server-rendered `var cctv` JSON (Kota + Nasional combined) + HLS `.m3u8` |
 | `tasikmalaya-kab` | `kabupaten-tasikmalaya`, `tasik-kab` | Kabupaten Tasikmalaya | [cctv.tasikmalayakab.go.id](https://cctv.tasikmalayakab.go.id/) | 11 | Yes (7) | Server-rendered Inertia.js `props.cameras` + `/hls/{mediamtx_path}/index.m3u8` |
 
-Total across all 10 regions: **823 cameras** (681 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 11 regions: **835 cameras** (693 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.

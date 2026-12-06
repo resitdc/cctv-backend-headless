@@ -87,6 +87,8 @@ const REGION_HINT_RULES: RegionHintRule[] = [
   { phrase: "kabupaten bandung barat", primary: ["bandung-barat"] },
   { phrase: "kab bandung barat", primary: ["bandung-barat"] },
   { phrase: "bandung barat", primary: ["bandung-barat"] },
+  { phrase: "kabupaten bandung", primary: ["bandung-kab"] },
+  { phrase: "kab bandung", primary: ["bandung-kab"] },
   { phrase: "kota bandung", primary: ["bandung"] },
   { phrase: "kota bekasi", primary: ["bekasi"] },
   { phrase: "kota bogor", primary: ["bogor"] },
@@ -106,8 +108,16 @@ const REGION_HINT_RULES: RegionHintRule[] = [
   { phrase: "kab tasikmalaya", primary: ["tasikmalaya-kab"] },
   { phrase: "tasik kab", primary: ["tasikmalaya-kab"] },
   // Single-word city / regency names
-  { phrase: "bandung", primary: ["bandung"], secondary: ["bandung-barat"] },
-  { phrase: "bdg", primary: ["bandung"], secondary: ["bandung-barat"] },
+  {
+    phrase: "bandung",
+    primary: ["bandung"],
+    secondary: ["bandung-barat", "bandung-kab"],
+  },
+  {
+    phrase: "bdg",
+    primary: ["bandung"],
+    secondary: ["bandung-barat", "bandung-kab"],
+  },
   { phrase: "kbb", primary: ["bandung-barat"] },
   { phrase: "bekasi", primary: ["bekasi"] },
   { phrase: "bks", primary: ["bekasi"] },
@@ -150,6 +160,8 @@ const REGION_HINT_RULES: RegionHintRule[] = [
     keepAsLocationToken: true,
   },
   { phrase: "cimareme", primary: ["bandung-barat"], keepAsLocationToken: true },
+  { phrase: "soreang", primary: ["bandung-kab"], keepAsLocationToken: true },
+  { phrase: "soroja", primary: ["bandung-kab"], keepAsLocationToken: true },
   { phrase: "jatinangor", primary: ["sumedang"], keepAsLocationToken: true },
   {
     phrase: "singaparna",
