@@ -3,6 +3,7 @@ import { NotFoundError } from "@utils/errors";
 import { IRegionProvider } from "./base/RegionProvider.interface";
 import bandungRegionService from "./bandung";
 import bandungBaratRegionService from "./bandung-barat";
+import bandungKabRegionService from "./bandung-kab";
 import bekasiRegionService from "./bekasi";
 import bogorRegionService from "./bogor";
 import jakartaRegionService from "./jakarta";
@@ -15,6 +16,7 @@ import tasikmalayaKabRegionService from "./tasikmalaya-kab";
 const providers: IRegionProvider[] = [
   bandungRegionService,
   bandungBaratRegionService,
+  bandungKabRegionService,
   bekasiRegionService,
   bogorRegionService,
   jakartaRegionService,
@@ -32,6 +34,8 @@ const providerMap = new Map<string, IRegionProvider>(
 // Convenience aliases for region URLs while keeping canonical listRegions() clean.
 providerMap.set("kabupaten-bandung-barat", bandungBaratRegionService);
 providerMap.set("kbb", bandungBaratRegionService);
+providerMap.set("kabupaten-bandung", bandungKabRegionService);
+providerMap.set("kab-bandung", bandungKabRegionService);
 providerMap.set("kota-bekasi", bekasiRegionService);
 providerMap.set("kota-bogor", bogorRegionService);
 providerMap.set("kabupaten-sumedang", sumedangRegionService);
@@ -91,6 +95,16 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "kbb",
     "lembang",
     "padalarang",
+  ],
+  "bandung-kab": [
+    "kabupaten bandung",
+    "kab bandung",
+    "soreang",
+    "banjaran",
+    "dayeuhkolot",
+    "majalaya",
+    "ciwidey",
+    "cileunyi",
   ],
   bekasi: ["bekasi", "kota bekasi", "bks"],
   bogor: ["bogor", "kota bogor", "bgr"],
