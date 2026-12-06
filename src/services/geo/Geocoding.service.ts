@@ -77,6 +77,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     citySuffix: "Kota Bogor, Jawa Barat, Indonesia",
   },
   {
+    region: "ciamis",
+    minLat: -7.56,
+    maxLat: -7.06,
+    minLng: 108.19,
+    maxLng: 108.66,
+    citySuffix: "Kabupaten Ciamis, Jawa Barat, Indonesia",
+  },
+  {
     region: "cianjur",
     minLat: -7.5,
     maxLat: -6.62,
