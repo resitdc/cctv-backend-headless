@@ -252,6 +252,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 112.22,
     citySuffix: "Kabupaten Tuban, Jawa Timur, Indonesia",
   },
+  {
+    region: "trenggalek",
+    minLat: -8.38,
+    maxLat: -7.88,
+    minLng: 111.38,
+    maxLng: 111.88,
+    citySuffix: "Kabupaten Trenggalek, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
