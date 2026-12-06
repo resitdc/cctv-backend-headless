@@ -580,6 +580,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 105.36,
     citySuffix: "Kota Metro, Lampung, Indonesia",
   },
+  {
+    region: "pringsewu",
+    minLat: -5.52,
+    maxLat: -5.18,
+    minLng: 104.78,
+    maxLng: 105.16,
+    citySuffix: "Kabupaten Pringsewu, Lampung, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
