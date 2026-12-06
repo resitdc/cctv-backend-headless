@@ -129,6 +129,8 @@ const REGION_HINT_RULES: RegionHintRule[] = [
   { phrase: "kabupaten tasikmalaya", primary: ["tasikmalaya-kab"] },
   { phrase: "kab tasikmalaya", primary: ["tasikmalaya-kab"] },
   { phrase: "tasik kab", primary: ["tasikmalaya-kab"] },
+  { phrase: "kabupaten tuban", primary: ["tuban"] },
+  { phrase: "kab tuban", primary: ["tuban"] },
   // Single-word city / regency names
   {
     phrase: "bandung",
@@ -252,6 +254,10 @@ const REGION_HINT_RULES: RegionHintRule[] = [
   },
   { phrase: "cikupa", primary: ["tangerang-kab"], keepAsLocationToken: true },
   { phrase: "balaraja", primary: ["tangerang-kab"], keepAsLocationToken: true },
+  { phrase: "tuban", primary: ["tuban"] },
+  { phrase: "tbn", primary: ["tuban"] },
+  { phrase: "jenu", primary: ["tuban"], keepAsLocationToken: true },
+  { phrase: "semanding", primary: ["tuban"], keepAsLocationToken: true },
 ];
 
 const QUERY_STOPWORDS = new Set([
