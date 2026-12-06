@@ -404,6 +404,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 115.29,
     citySuffix: "Kota Denpasar, Bali, Indonesia",
   },
+  {
+    region: "indramayu",
+    minLat: -6.68,
+    maxLat: -6.22,
+    minLng: 107.85,
+    maxLng: 108.58,
+    citySuffix: "Kabupaten Indramayu, Jawa Barat, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
