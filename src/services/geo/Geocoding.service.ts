@@ -668,6 +668,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 102.38,
     citySuffix: "Kota Bengkulu, Bengkulu, Indonesia",
   },
+  {
+    region: "bangka-belitung",
+    minLat: -3.25,
+    maxLat: -1.5,
+    minLng: 105.1,
+    maxLng: 108.6,
+    citySuffix: "Kepulauan Bangka Belitung, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =

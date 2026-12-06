@@ -103,6 +103,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `bandung` | — | Kota Bandung | [pelindung.bandung.go.id](https://pelindung.bandung.go.id/) | 436 | Yes (435) | JSON API (`/api/cek`) + HLS `.m3u8` |
 | `bandung-barat` | `kabupaten-bandung-barat`, `kbb` | Kabupaten Bandung Barat | [atcs.bandungbaratkab.go.id](https://atcs.bandungbaratkab.go.id/) | 58 | Yes (58) | JSON API (`/get-cctv`) + UrbanAccess `/memfs/*.m3u8` |
 | `bandung-kab` | `kabupaten-bandung`, `kab-bandung` | Kabupaten Bandung | [dishub.bandungkab.go.id/cctv](https://dishub.bandungkab.go.id/cctv/) | 12 | Yes (12) | Server-rendered `cctvData` JS array + Shinobi HLS `.m3u8` |
+| `bangka-belitung` | `babel`, `bws-babel`, `pangkalpinang`, `kota-pangkalpinang`, `pkp`, `bangka`, `kabupaten-bangka`, `bangka-barat`, `bangka-tengah`, `bangka-selatan` | Kepulauan Bangka Belitung (BWS) | [hkababel.higertech.com](https://hkababel.higertech.com/) | 9 | Yes (9) | BWS Bangka Belitung JSON API (`/Home/cctvs/all` + `/Home/Markers`) + live-updating Higertech/Flooducation hydrological snapshots |
 | `bangkalan` | `kabupaten-bangkalan`, `kab-bangkalan`, `bkl` | Kabupaten Bangkalan | [cctv.bangkalankab.go.id](https://cctv.bangkalankab.go.id/) | 46 | Yes (46) | Static ES module (`/access.js`) + Datarhei Restreamer HLS (`/memfs/<uuid>.m3u8`) |
 | `bantul` | `kabupaten-bantul`, `kab-bantul`, `btl` | Kabupaten Bantul | [bantulpedia.bantulkab.go.id/cctv](https://bantulpedia.bantulkab.go.id/cctv) | 43 | Yes (43) | Bantulpedia JSON API (`/api/bss/cctv/0/500`) + Restreamer HLS (`/memfs/<tag>.m3u8`) |
 | `banyumas` | `kabupaten-banyumas`, `kab-banyumas`, `bms`, `purwokerto` | Kabupaten Banyumas | [atcs.banyumaskab.go.id](https://atcs.banyumaskab.go.id/) | 32 | Yes (32) | Server-rendered `lokasiCCTV` JS array + MediaMTX LL-HLS (`cctv.dev.banyumaskab.go.id`) |
@@ -176,7 +177,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `wonosobo` | `kabupaten-wonosobo`, `kab-wonosobo`, `wsb` | Kabupaten Wonosobo | [cctv.wonosobokab.go.id](https://cctv.wonosobokab.go.id/) | 43 | Yes (43) | Paginated REST API (`/api/cctvs`) + tokenized Restreamer HLS (`.m3u8`/`.ts`) |
 | `yogyakarta` | `kota-yogyakarta`, `jogja`, `kota-jogja`, `yogya`, `jogjakota`, `yk` | Kota Yogyakarta | [cctv.jogjakota.go.id](https://cctv.jogjakota.go.id/) | 152 | Yes (152) | XHR JSON API (`/home/getdata`) + Wowza HLS (`.m3u8`) |
 
-Total across all 79 regions: **7,585 cameras** (6,705 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 80 regions: **7,594 cameras** (6,714 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.
