@@ -436,6 +436,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 113.53,
     citySuffix: "Kabupaten Sampang, Jawa Timur, Indonesia",
   },
+  {
+    region: "bangkalan",
+    minLat: -7.23,
+    maxLat: -6.88,
+    minLng: 112.68,
+    maxLng: 113.14,
+    citySuffix: "Kabupaten Bangkalan, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
