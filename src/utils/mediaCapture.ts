@@ -1,8 +1,10 @@
 import { spawn } from "child_process";
+import https from "https";
 import fs from "fs/promises";
 import os from "os";
 import path from "path";
 import crypto from "crypto";
+import axios from "axios";
 import { getSettings } from "@config/settings";
 import {
   MediaCaptureOutput,
@@ -380,5 +382,214 @@ export const captureBufferedClip = async ({
       capturedAt: new Date().toISOString(),
       durationSeconds,
     };
+  });
+};
+
+export interface AxiosHlsCaptureParams {
+  streamUrl: string;
+  headers?: Record<string, string>;
+  httpsAgent?: https.Agent;
+  timeoutMs?: number;
+}
+
+export interface AxiosHlsScreenshotParams extends AxiosHlsCaptureParams {
+  format?: ScreenshotFormat;
+  width?: number;
+}
+
+export interface AxiosHlsClipParams extends AxiosHlsCaptureParams {
+  durationSeconds?: number;
+  width?: number;
+}
+
+interface ParsedMpegTsSegment {
+  url: string;
+  duration: number;
+}
+
+const sleepMs = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const parseMpegTsPlaylist = (
+  playlistText: string,
+  playlistUrl: string
+): ParsedMpegTsSegment[] => {
+  const lines = playlistText.split(/\r?\n/).map((line) => line.trim());
+  const segments: ParsedMpegTsSegment[] = [];
+  let pendingDuration = 2;
+
+  for (const line of lines) {
+    if (!line) continue;
+    if (line.startsWith("#EXTINF:")) {
+      const value = Number(line.slice(8).split(",")[0]?.trim());
+      if (Number.isFinite(value) && value > 0) {
+        pendingDuration = value;
+      }
+      continue;
+    }
+    if (line.startsWith("#")) continue;
+
+    segments.push({
+      url: new URL(line, playlistUrl).toString(),
+      duration: pendingDuration,
+    });
+    pendingDuration = 2;
+  }
+
+  return segments;
+};
+
+const fetchAxiosHlsTsBuffer = async ({
+  streamUrl,
+  headers,
+  httpsAgent,
+  timeoutMs = getSettings().capture.timeoutMs,
+  targetDurationSeconds,
+}: AxiosHlsCaptureParams & { targetDurationSeconds: number }): Promise<Buffer> => {
+  const requestTimeout = Math.min(timeoutMs, getSettings().upstream.requestTimeoutMs);
+  const deadline = Date.now() + Math.max(4000, timeoutMs - 4000);
+  const downloadedUrls = new Set<string>();
+  const chunks: Buffer[] = [];
+  let collectedSeconds = 0;
+  let mediaPlaylistUrl = streamUrl;
+
+  while (collectedSeconds < targetDurationSeconds) {
+    const playlistRes = await axios.get<string>(mediaPlaylistUrl, {
+      headers,
+      httpsAgent,
+      responseType: "text",
+      timeout: requestTimeout,
+      validateStatus: () => true,
+    });
+
+    if (playlistRes.status !== 200 || !String(playlistRes.data).includes("#EXTM3U")) {
+      throw new BadGatewayError(
+        `HLS playlist unavailable (HTTP ${playlistRes.status})`
+      );
+    }
+
+    const body = String(playlistRes.data);
+    // Resolve master playlist to first media variant if needed.
+    if (body.includes("#EXT-X-STREAM-INF")) {
+      const variantLine = body
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .find((line) => line && !line.startsWith("#"));
+      if (variantLine) {
+        mediaPlaylistUrl = new URL(variantLine, mediaPlaylistUrl).toString();
+        continue;
+      }
+    }
+
+    const segments = parseMpegTsPlaylist(body, mediaPlaylistUrl);
+    if (segments.length === 0) {
+      throw new BadGatewayError("HLS playlist returned no segments");
+    }
+
+    let selected: ParsedMpegTsSegment[];
+    if (chunks.length === 0) {
+      if (targetDurationSeconds <= 1) {
+        selected = [segments[segments.length - 1]];
+      } else {
+        selected = [];
+        let acc = 0;
+        for (let i = segments.length - 1; i >= 0; i--) {
+          selected.unshift(segments[i]);
+          acc += segments[i].duration;
+          if (acc >= targetDurationSeconds + 1) break;
+        }
+      }
+    } else {
+      selected = segments.filter((seg) => !downloadedUrls.has(seg.url));
+    }
+
+    for (const seg of selected) {
+      if (downloadedUrls.has(seg.url)) continue;
+      const segRes = await axios.get<ArrayBuffer>(seg.url, {
+        headers,
+        httpsAgent,
+        responseType: "arraybuffer",
+        timeout: requestTimeout,
+        validateStatus: () => true,
+      });
+      if (segRes.status !== 200 || !segRes.data || segRes.data.byteLength === 0) {
+        throw new BadGatewayError(
+          `Failed to fetch HLS segment (HTTP ${segRes.status})`
+        );
+      }
+      downloadedUrls.add(seg.url);
+      chunks.push(Buffer.from(segRes.data));
+      collectedSeconds += seg.duration;
+      if (collectedSeconds >= targetDurationSeconds + 0.5) break;
+    }
+
+    if (collectedSeconds >= targetDurationSeconds || Date.now() >= deadline) {
+      break;
+    }
+    await sleepMs(1200);
+  }
+
+  if (chunks.length === 0) {
+    throw new BadGatewayError("No MPEG-TS segments fetched from HLS stream");
+  }
+
+  return Buffer.concat(chunks);
+};
+
+/**
+ * Fetches live MPEG-TS HLS segments over Node/axios (supporting scoped httpsAgent for
+ * servers missing intermediate TLS certificates) and captures a single frame via FFmpeg.
+ */
+export const captureAxiosHlsScreenshot = async ({
+  streamUrl,
+  headers,
+  httpsAgent,
+  format = getSettings().capture.defaultScreenshotFormat,
+  width,
+  timeoutMs = getSettings().capture.timeoutMs,
+}: AxiosHlsScreenshotParams): Promise<MediaCaptureOutput> => {
+  const tsBuffer = await fetchAxiosHlsTsBuffer({
+    streamUrl,
+    headers,
+    httpsAgent,
+    timeoutMs,
+    targetDurationSeconds: 0.5,
+  });
+
+  return captureBufferedScreenshot({
+    inputBuffer: tsBuffer,
+    inputExtension: "ts",
+    inputFormat: "mpegts",
+    format,
+    width,
+    timeoutMs,
+  });
+};
+
+/**
+ * Fetches live MPEG-TS HLS segments over Node/axios and transcodes an MP4 clip via FFmpeg.
+ */
+export const captureAxiosHlsClip = async ({
+  streamUrl,
+  headers,
+  httpsAgent,
+  durationSeconds = getSettings().capture.defaultClipDurationSeconds,
+  width,
+  timeoutMs = getSettings().capture.timeoutMs,
+}: AxiosHlsClipParams): Promise<MediaCaptureOutput> => {
+  const tsBuffer = await fetchAxiosHlsTsBuffer({
+    streamUrl,
+    headers,
+    httpsAgent,
+    timeoutMs,
+    targetDurationSeconds: durationSeconds,
+  });
+
+  return captureBufferedClip({
+    inputBuffer: tsBuffer,
+    inputExtension: "ts",
+    inputFormat: "mpegts",
+    durationSeconds,
+    width,
+    timeoutMs,
   });
 };

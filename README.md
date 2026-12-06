@@ -101,6 +101,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `bandung-kab` | `kabupaten-bandung`, `kab-bandung` | Kabupaten Bandung | [dishub.bandungkab.go.id/cctv](https://dishub.bandungkab.go.id/cctv/) | 12 | Yes (12) | Server-rendered `cctvData` JS array + Shinobi HLS `.m3u8` |
 | `bekasi` | `kota-bekasi` | Kota Bekasi | [bekasikota.go.id/cctv](https://bekasikota.go.id/cctv) | 24 | Enriched + Reverse-Geocode Fallback | JSON API (`/api/cctv`) + HLS `.m3u8` |
 | `bogor` | `kota-bogor` | Kota Bogor | [bsw.kotabogor.go.id/cctv](https://bsw.kotabogor.go.id/cctv) | 128 | Enriched + Reverse-Geocode Fallback | Server-rendered HTML list + lazy detail `/cctv/{id}/detail` resolution |
+| `boyolali` | `kabupaten-boyolali`, `kab-boyolali`, `byl` | Kabupaten Boyolali | [pantau.boyolali.go.id](https://pantau.boyolali.go.id/) | 78 | Yes (78) | JSON API (`/page/device_list`) + Shinobi HLS `.m3u8` / fMP4 |
 | `ciamis` | `kabupaten-ciamis`, `kab-ciamis` | Kabupaten Ciamis | [atcs.ciamiskab.go.id](https://atcs.ciamiskab.go.id/) | 20 | Enriched + Reverse-Geocode Fallback | Server-rendered HTML cards + Ant Media HLS `.m3u8` |
 | `cianjur` | `kabupaten-cianjur` | Kabupaten Cianjur | [atcs.cianjurkab.go.id](https://atcs.cianjurkab.go.id/) | 72 | Yes (70) | JSON API (`/get-maps`) + Ant Media HLS `.m3u8` |
 | `cimahi` | `kota-cimahi` | Kota Cimahi | [smartcity.cimahikota.go.id/cctv](https://smartcity.cimahikota.go.id/cctv) | 17 | Enriched + Reverse-Geocode Fallback | JSON API (`/api/v1/channels`) + go2rtc live `stream.mp4` |
@@ -129,7 +130,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `trenggalek` | `kabupaten-trenggalek`, `kab-trenggalek`, `tgx` | Kabupaten Trenggalek | [tgxportal.trenggalekkab.go.id/cctv](https://tgxportal.trenggalekkab.go.id/cctv) | 19 | Enriched + Reverse-Geocode Fallback | Verified Wowza SMIL HLS catalog (`stream.trenggalekkab.go.id/live/smil:*.smil/playlist.m3u8`) |
 | `tuban` | `kabupaten-tuban`, `kab-tuban`, `tbn` | Kabupaten Tuban | [cctv.tubankab.go.id](https://cctv.tubankab.go.id/) | 25 | Yes (25) | GeoJSON API (`/api/geometries`) + tokenized HLS proxy (`/api/stream-token/{id}`) |
 
-Total across all 32 regions: **3,739 cameras** (3,383 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 33 regions: **3,817 cameras** (3,461 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.
