@@ -564,6 +564,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 104.22,
     citySuffix: "Kota Batam, Kepulauan Riau, Indonesia",
   },
+  {
+    region: "bandar-lampung",
+    minLat: -5.5,
+    maxLat: -5.33,
+    minLng: 105.17,
+    maxLng: 105.35,
+    citySuffix: "Kota Bandar Lampung, Lampung, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =

@@ -1,6 +1,7 @@
 import { RegionInfo } from "@dataTypes/cctv.types";
 import { NotFoundError } from "@utils/errors";
 import { IRegionProvider } from "./base/RegionProvider.interface";
+import bandarLampungRegionService from "./bandar-lampung";
 import bandungRegionService from "./bandung";
 import bandungBaratRegionService from "./bandung-barat";
 import bandungKabRegionService from "./bandung-kab";
@@ -67,6 +68,7 @@ import wonosoboRegionService from "./wonosobo";
 import yogyakartaRegionService from "./yogyakarta";
 
 const providers: IRegionProvider[] = [
+  bandarLampungRegionService,
   bandungRegionService,
   bandungBaratRegionService,
   bandungKabRegionService,
@@ -138,6 +140,12 @@ const providerMap = new Map<string, IRegionProvider>(
 );
 
 // Convenience aliases for region URLs while keeping canonical listRegions() clean.
+providerMap.set("bandarlampung", bandarLampungRegionService);
+providerMap.set("kota-bandar-lampung", bandarLampungRegionService);
+providerMap.set("kota-bandarlampung", bandarLampungRegionService);
+providerMap.set("bdl", bandarLampungRegionService);
+providerMap.set("tanjung-karang", bandarLampungRegionService);
+providerMap.set("tanjungkarang", bandarLampungRegionService);
 providerMap.set("kabupaten-bandung-barat", bandungBaratRegionService);
 providerMap.set("kbb", bandungBaratRegionService);
 providerMap.set("kabupaten-bandung", bandungKabRegionService);
@@ -340,6 +348,20 @@ export const resolveRegionProviders = (
 };
 
 export const REGION_ALIASES: Record<string, string[]> = {
+  "bandar-lampung": [
+    "bandar lampung",
+    "kota bandar lampung",
+    "bandarlampung",
+    "bdl",
+    "tanjung karang",
+    "teluk betung",
+    "kedaton",
+    "sukarame",
+    "rajabasa",
+    "way halim",
+    "kemiling",
+    "panjang",
+  ],
   bandung: ["bandung", "kota bandung", "bdg"],
   "bandung-barat": [
     "bandung barat",

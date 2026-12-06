@@ -96,6 +96,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 
 | Region Code | URL Aliases | Region Name | Source | Cameras | Coordinates (`/nearest`) | Upstream Strategy |
 | --- | --- | --- | --- | ---: | --- | --- |
+| `bandar-lampung` | `bandarlampung`, `kota-bandar-lampung`, `kota-bandarlampung`, `bdl`, `tanjung-karang`, `tanjungkarang` | Kota Bandar Lampung | [seribuwajah.bandarlampungkota.go.id](https://seribuwajah.bandarlampungkota.go.id/) | 258 | Yes (258) | Seribu Wajah JSON API (`/cctvs`) + proxied HLS MPEG-TS (`/cctv_{id}/index.m3u8`) |
 | `bandung` | — | Kota Bandung | [pelindung.bandung.go.id](https://pelindung.bandung.go.id/) | 436 | Yes (435) | JSON API (`/api/cek`) + HLS `.m3u8` |
 | `bandung-barat` | `kabupaten-bandung-barat`, `kbb` | Kabupaten Bandung Barat | [atcs.bandungbaratkab.go.id](https://atcs.bandungbaratkab.go.id/) | 58 | Yes (58) | JSON API (`/get-cctv`) + UrbanAccess `/memfs/*.m3u8` |
 | `bandung-kab` | `kabupaten-bandung`, `kab-bandung` | Kabupaten Bandung | [dishub.bandungkab.go.id/cctv](https://dishub.bandungkab.go.id/cctv/) | 12 | Yes (12) | Server-rendered `cctvData` JS array + Shinobi HLS `.m3u8` |
@@ -161,7 +162,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `wonosobo` | `kabupaten-wonosobo`, `kab-wonosobo`, `wsb` | Kabupaten Wonosobo | [cctv.wonosobokab.go.id](https://cctv.wonosobokab.go.id/) | 43 | Yes (43) | Paginated REST API (`/api/cctvs`) + tokenized Restreamer HLS (`.m3u8`/`.ts`) |
 | `yogyakarta` | `kota-yogyakarta`, `jogja`, `kota-jogja`, `yogya`, `jogjakota`, `yk` | Kota Yogyakarta | [cctv.jogjakota.go.id](https://cctv.jogjakota.go.id/) | 152 | Yes (152) | XHR JSON API (`/home/getdata`) + Wowza HLS (`.m3u8`) |
 
-Total across all 64 regions: **5,512 cameras** (4,970 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 65 regions: **5,770 cameras** (5,228 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.
