@@ -8,6 +8,7 @@ import bandarLampungRegionService from "./bandar-lampung";
 import bandungRegionService from "./bandung";
 import bandungBaratRegionService from "./bandung-barat";
 import bandungKabRegionService from "./bandung-kab";
+import bangkaBelitungRegionService from "./bangka-belitung";
 import bangkalanRegionService from "./bangkalan";
 import bantulRegionService from "./bantul";
 import banyumasRegionService from "./banyumas";
@@ -89,6 +90,7 @@ const providers: IRegionProvider[] = [
   bandungRegionService,
   bandungBaratRegionService,
   bandungKabRegionService,
+  bangkaBelitungRegionService,
   bangkalanRegionService,
   bantulRegionService,
   banyumasRegionService,
@@ -194,6 +196,21 @@ providerMap.set("kabupaten-bandung-barat", bandungBaratRegionService);
 providerMap.set("kbb", bandungBaratRegionService);
 providerMap.set("kabupaten-bandung", bandungKabRegionService);
 providerMap.set("kab-bandung", bandungKabRegionService);
+providerMap.set("babel", bangkaBelitungRegionService);
+providerMap.set("bws-babel", bangkaBelitungRegionService);
+providerMap.set("pangkalpinang", bangkaBelitungRegionService);
+providerMap.set("kota-pangkalpinang", bangkaBelitungRegionService);
+providerMap.set("pkp", bangkaBelitungRegionService);
+providerMap.set("bangka", bangkaBelitungRegionService);
+providerMap.set("kabupaten-bangka", bangkaBelitungRegionService);
+providerMap.set("bangka-barat", bangkaBelitungRegionService);
+providerMap.set("bangka-tengah", bangkaBelitungRegionService);
+providerMap.set("bangka-selatan", bangkaBelitungRegionService);
+providerMap.set("sungailiat", bangkaBelitungRegionService);
+providerMap.set("koba", bangkaBelitungRegionService);
+providerMap.set("toboali", bangkaBelitungRegionService);
+providerMap.set("mentok", bangkaBelitungRegionService);
+providerMap.set("muntok", bangkaBelitungRegionService);
 providerMap.set("kabupaten-bangkalan", bangkalanRegionService);
 providerMap.set("kab-bangkalan", bangkalanRegionService);
 providerMap.set("bkl", bangkalanRegionService);
@@ -501,6 +518,31 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "majalaya",
     "ciwidey",
     "cileunyi",
+  ],
+  "bangka-belitung": [
+    "bangka belitung",
+    "kepulauan bangka belitung",
+    "babel",
+    "bws babel",
+    "pangkalpinang",
+    "kota pangkalpinang",
+    "pkp",
+    "bangka",
+    "kabupaten bangka",
+    "bangka barat",
+    "bangka tengah",
+    "bangka selatan",
+    "sungailiat",
+    "koba",
+    "toboali",
+    "mentok",
+    "muntok",
+    "rangkui",
+    "kace",
+    "namang",
+    "perlang",
+    "mapur",
+    "tepus",
   ],
   bangkalan: [
     "bangkalan",
