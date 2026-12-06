@@ -636,6 +636,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 111.72,
     citySuffix: "Kabupaten Rembang, Jawa Tengah, Indonesia",
   },
+  {
+    region: "banda-aceh",
+    minLat: 5.5,
+    maxLat: 5.62,
+    minLng: 95.26,
+    maxLng: 95.4,
+    citySuffix: "Kota Banda Aceh, Aceh, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
