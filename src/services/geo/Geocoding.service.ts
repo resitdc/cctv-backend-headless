@@ -196,6 +196,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 108.45,
     citySuffix: "Kabupaten Tasikmalaya, Jawa Barat, Indonesia",
   },
+  {
+    region: "malang",
+    minLat: -8.06,
+    maxLat: -7.91,
+    minLng: 112.56,
+    maxLng: 112.7,
+    citySuffix: "Kota Malang, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =

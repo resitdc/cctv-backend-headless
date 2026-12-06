@@ -26,6 +26,23 @@ export interface FfmpegClipParams extends FfmpegCaptureParams {
   width?: number;
 }
 
+export interface BufferedMediaCaptureParams {
+  inputBuffer: Buffer;
+  inputExtension: string;
+  inputFormat?: string;
+  timeoutMs?: number;
+}
+
+export interface BufferedScreenshotParams extends BufferedMediaCaptureParams {
+  format?: ScreenshotFormat;
+  width?: number;
+}
+
+export interface BufferedClipParams extends BufferedMediaCaptureParams {
+  durationSeconds?: number;
+  width?: number;
+}
+
 const SCREENSHOT_MIME_TYPES: Record<ScreenshotFormat, string> = {
   jpeg: "image/jpeg",
   png: "image/png",
@@ -208,6 +225,124 @@ export const captureStreamClip = async ({
     );
 
     args.push(
+      "-t",
+      String(durationSeconds),
+      "-c:v",
+      "libx264",
+      "-preset",
+      "veryfast",
+      "-crf",
+      "20",
+      "-pix_fmt",
+      "yuv420p",
+      "-movflags",
+      "+faststart",
+      "-an",
+      outputPath
+    );
+
+    await runFfmpeg(args, timeoutMs);
+    const buffer = await fs.readFile(outputPath);
+
+    return {
+      buffer,
+      mimeType: "video/mp4",
+      extension: "mp4",
+      sizeBytes: buffer.length,
+      capturedAt: new Date().toISOString(),
+      durationSeconds,
+    };
+  });
+};
+
+/**
+ * Captures a single live frame from an already-fetched media buffer (e.g., MPEG-TS segments
+ * fetched through an IP-bound cookie jar, or FLV chunks streamed over WebSocket).
+ */
+export const captureBufferedScreenshot = async ({
+  inputBuffer,
+  inputExtension,
+  inputFormat,
+  format = getSettings().capture.defaultScreenshotFormat,
+  width,
+  timeoutMs = getSettings().capture.timeoutMs,
+}: BufferedScreenshotParams): Promise<MediaCaptureOutput> => {
+  const ext = format === "jpeg" ? "jpg" : format;
+  const maxWidth = width ?? 1920;
+
+  return withTempFile(ext, async (outputPath) => {
+    const inputPath = path.join(
+      path.dirname(outputPath),
+      `input.${inputExtension.replace(/^\./, "")}`
+    );
+    await fs.writeFile(inputPath, inputBuffer);
+
+    const args: string[] = ["-y", "-loglevel", "error"];
+    if (inputFormat) {
+      args.push("-f", inputFormat);
+    }
+    args.push(
+      "-i",
+      inputPath,
+      "-vf",
+      `scale='min(iw,${maxWidth})':-2:flags=lanczos,unsharp=5:5:0.5:5:5:0.0`,
+      "-frames:v",
+      "1"
+    );
+
+    if (format === "jpeg") {
+      args.push("-q:v", "1", "-qmin", "1");
+    } else if (format === "png") {
+      args.push("-compression_level", "6");
+    } else if (format === "webp") {
+      args.push("-quality", "92");
+    }
+
+    args.push(outputPath);
+
+    await runFfmpeg(args, timeoutMs);
+    const buffer = await fs.readFile(outputPath);
+
+    return {
+      buffer,
+      mimeType: SCREENSHOT_MIME_TYPES[format],
+      extension: ext,
+      sizeBytes: buffer.length,
+      capturedAt: new Date().toISOString(),
+    };
+  });
+};
+
+/**
+ * Transcodes a short MP4 video clip from an already-fetched media buffer (e.g., concatenated
+ * MPEG-TS segments or FLV stream buffer).
+ */
+export const captureBufferedClip = async ({
+  inputBuffer,
+  inputExtension,
+  inputFormat,
+  durationSeconds = getSettings().capture.defaultClipDurationSeconds,
+  width,
+  timeoutMs = getSettings().capture.timeoutMs,
+}: BufferedClipParams): Promise<MediaCaptureOutput> => {
+  const maxWidth = width ?? 1280;
+
+  return withTempFile("mp4", async (outputPath) => {
+    const inputPath = path.join(
+      path.dirname(outputPath),
+      `input.${inputExtension.replace(/^\./, "")}`
+    );
+    await fs.writeFile(inputPath, inputBuffer);
+
+    const args: string[] = ["-y", "-loglevel", "error"];
+    if (inputFormat) {
+      args.push("-f", inputFormat);
+    }
+    args.push(
+      "-i",
+      inputPath,
+      "-vf",
+      `scale='min(iw,${maxWidth})':-2:flags=lanczos,scale=trunc(iw/2)*2:trunc(ih/2)*2`,
       "-t",
       String(durationSeconds),
       "-c:v",
