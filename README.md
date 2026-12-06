@@ -127,6 +127,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `mojokerto-kab` | `kabupaten-mojokerto`, `kab-mojokerto`, `mojokerto` | Kabupaten Mojokerto | [dishubcctv.mojokertokab.go.id](https://dishubcctv.mojokertokab.go.id/) | 38 | Yes (38) | JSON API (`/api/master/perangkat/all-cctv`) + live FLV over WebSocket (`wss://`) |
 | `nganjuk` | `kabupaten-nganjuk`, `kab-nganjuk`, `ngk` | Kabupaten Nganjuk | [cctv.nganjukkab.go.id](https://cctv.nganjukkab.go.id/) | 313 | Yes (313) | JSON API (`/api/get-list`) + Ant Media HLS (`wxyz.nganjukkab.go.id/<app>/streams/<id>.m3u8`) |
 | `pekalongan` | `kota-pekalongan`, `pkl` | Kota Pekalongan | [cctv.pekalongankota.go.id](https://cctv.pekalongankota.go.id/) | 55 | Yes (55) | RTSPtoWeb public config (`/api/config`) + on-demand HLS (`.m3u8`/`.ts`) |
+| `pemalang` | `kabupaten-pemalang`, `kab-pemalang`, `pml` | Kabupaten Pemalang | [cctv.pemalangkab.go.id](https://cctv.pemalangkab.go.id/) | 15 | Enriched + Reverse-Geocode Fallback | Vite frontend bundle camera registry + HLS (`stream.pemalangkab.go.id`) |
 | `ponorogo` | `kabupaten-ponorogo`, `kab-ponorogo`, `prg` | Kabupaten Ponorogo | [gasta.ponorogo.go.id](https://gasta.ponorogo.go.id/) | 12 | Yes (12) | REST API (`/api/v1/cctv/cameras`) + signed go2rtc WebSocket-MSE (`fMP4`) |
 | `purworejo` | `kabupaten-purworejo`, `kab-purworejo`, `pwr` | Kabupaten Purworejo | [lekjo.purworejokab.go.id](https://lekjo.purworejokab.go.id/) | 29 | Yes (28) | REST APIs (`/api/public/videos` + `/locations`) + Restreamer HLS (`:8181/memfs/*.m3u8`) |
 | `salatiga` | `kota-salatiga`, `slg` | Kota Salatiga | [cctv.salatiga.go.id](https://cctv.salatiga.go.id/) | 36 | Yes (36) | Server-rendered `window.__CCTV__.cams` JSON + MediaMTX LL-HLS (fMP4) |
@@ -146,7 +147,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `wonosobo` | `kabupaten-wonosobo`, `kab-wonosobo`, `wsb` | Kabupaten Wonosobo | [cctv.wonosobokab.go.id](https://cctv.wonosobokab.go.id/) | 43 | Yes (43) | Paginated REST API (`/api/cctvs`) + tokenized Restreamer HLS (`.m3u8`/`.ts`) |
 | `yogyakarta` | `kota-yogyakarta`, `jogja`, `kota-jogja`, `yogya`, `jogjakota`, `yk` | Kota Yogyakarta | [cctv.jogjakota.go.id](https://cctv.jogjakota.go.id/) | 152 | Yes (152) | XHR JSON API (`/home/getdata`) + Wowza HLS (`.m3u8`) |
 
-Total across all 49 regions: **5,063 cameras** (4,564 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 50 regions: **5,078 cameras** (4,564 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.
