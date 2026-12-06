@@ -2,6 +2,7 @@ import { RegionInfo } from "@dataTypes/cctv.types";
 import { NotFoundError } from "@utils/errors";
 import { IRegionProvider } from "./base/RegionProvider.interface";
 import asahanRegionService from "./asahan";
+import bandaAcehRegionService from "./banda-aceh";
 import bandarLampungRegionService from "./bandar-lampung";
 import bandungRegionService from "./bandung";
 import bandungBaratRegionService from "./bandung-barat";
@@ -79,6 +80,7 @@ import yogyakartaRegionService from "./yogyakarta";
 
 const providers: IRegionProvider[] = [
   asahanRegionService,
+  bandaAcehRegionService,
   bandarLampungRegionService,
   bandungRegionService,
   bandungBaratRegionService,
@@ -164,6 +166,11 @@ providerMap.set("kabupaten-asahan", asahanRegionService);
 providerMap.set("kab-asahan", asahanRegionService);
 providerMap.set("kisaran", asahanRegionService);
 providerMap.set("ash", asahanRegionService);
+providerMap.set("kota-banda-aceh", bandaAcehRegionService);
+providerMap.set("bandaaceh", bandaAcehRegionService);
+providerMap.set("kota-bandaaceh", bandaAcehRegionService);
+providerMap.set("bna", bandaAcehRegionService);
+providerMap.set("btj", bandaAcehRegionService);
 providerMap.set("bandarlampung", bandarLampungRegionService);
 providerMap.set("kota-bandar-lampung", bandarLampungRegionService);
 providerMap.set("kota-bandarlampung", bandarLampungRegionService);
@@ -415,6 +422,21 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "ash",
     "simpang bunut",
     "simpang kawat",
+  ],
+  "banda-aceh": [
+    "banda aceh",
+    "kota banda aceh",
+    "bandaaceh",
+    "bna",
+    "btj",
+    "baiturrahman",
+    "beurawe",
+    "peunayong",
+    "lampineung",
+    "ulee lheue",
+    "bustanussalatin",
+    "kuta alam",
+    "simpang lima banda aceh",
   ],
   "bandar-lampung": [
     "bandar lampung",
