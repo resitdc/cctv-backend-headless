@@ -228,6 +228,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 112.68,
     citySuffix: "Kabupaten Mojokerto, Jawa Timur, Indonesia",
   },
+  {
+    region: "jombang",
+    minLat: -7.79,
+    maxLat: -7.35,
+    minLng: 112.06,
+    maxLng: 112.46,
+    citySuffix: "Kabupaten Jombang, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =

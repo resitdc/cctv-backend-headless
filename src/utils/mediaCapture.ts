@@ -30,6 +30,7 @@ export interface BufferedMediaCaptureParams {
   inputBuffer: Buffer;
   inputExtension: string;
   inputFormat?: string;
+  inputArgs?: string[];
   timeoutMs?: number;
 }
 
@@ -264,6 +265,7 @@ export const captureBufferedScreenshot = async ({
   inputBuffer,
   inputExtension,
   inputFormat,
+  inputArgs,
   format = getSettings().capture.defaultScreenshotFormat,
   width,
   timeoutMs = getSettings().capture.timeoutMs,
@@ -279,6 +281,9 @@ export const captureBufferedScreenshot = async ({
     await fs.writeFile(inputPath, inputBuffer);
 
     const args: string[] = ["-y", "-loglevel", "error"];
+    if (inputArgs && inputArgs.length > 0) {
+      args.push(...inputArgs);
+    }
     if (inputFormat) {
       args.push("-f", inputFormat);
     }
@@ -322,6 +327,7 @@ export const captureBufferedClip = async ({
   inputBuffer,
   inputExtension,
   inputFormat,
+  inputArgs,
   durationSeconds = getSettings().capture.defaultClipDurationSeconds,
   width,
   timeoutMs = getSettings().capture.timeoutMs,
@@ -336,6 +342,9 @@ export const captureBufferedClip = async ({
     await fs.writeFile(inputPath, inputBuffer);
 
     const args: string[] = ["-y", "-loglevel", "error"];
+    if (inputArgs && inputArgs.length > 0) {
+      args.push(...inputArgs);
+    }
     if (inputFormat) {
       args.push("-f", inputFormat);
     }
