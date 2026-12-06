@@ -596,6 +596,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 100.02,
     citySuffix: "Kabupaten Asahan, Sumatera Utara, Indonesia",
   },
+  {
+    region: "madiun",
+    minLat: -7.68,
+    maxLat: -7.58,
+    minLng: 111.48,
+    maxLng: 111.58,
+    citySuffix: "Kota Madiun, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
