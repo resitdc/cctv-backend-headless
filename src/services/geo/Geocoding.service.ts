@@ -212,6 +212,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 112.75,
     citySuffix: "Kabupaten Gresik, Jawa Timur, Indonesia",
   },
+  {
+    region: "kediri",
+    minLat: -7.88,
+    maxLat: -7.76,
+    minLng: 111.96,
+    maxLng: 112.07,
+    citySuffix: "Kota Kediri, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
