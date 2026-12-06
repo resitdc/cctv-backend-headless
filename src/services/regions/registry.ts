@@ -10,6 +10,7 @@ import ciamisRegionService from "./ciamis";
 import cianjurRegionService from "./cianjur";
 import cimahiRegionService from "./cimahi";
 import cirebonRegionService from "./cirebon";
+import garutRegionService from "./garut";
 import jakartaRegionService from "./jakarta";
 import kuninganRegionService from "./kuningan";
 import sukabumiKabRegionService from "./sukabumi-kab";
@@ -29,6 +30,7 @@ const providers: IRegionProvider[] = [
   cianjurRegionService,
   cimahiRegionService,
   cirebonRegionService,
+  garutRegionService,
   jakartaRegionService,
   kuninganRegionService,
   sukabumiKabRegionService,
@@ -55,6 +57,8 @@ providerMap.set("kab-ciamis", ciamisRegionService);
 providerMap.set("kabupaten-cianjur", cianjurRegionService);
 providerMap.set("kota-cimahi", cimahiRegionService);
 providerMap.set("kota-cirebon", cirebonRegionService);
+providerMap.set("kabupaten-garut", garutRegionService);
+providerMap.set("kab-garut", garutRegionService);
 providerMap.set("kabupaten-kuningan", kuninganRegionService);
 providerMap.set("kab-kuningan", kuninganRegionService);
 providerMap.set("kabupaten-sukabumi", sukabumiKabRegionService);
@@ -140,6 +144,16 @@ export const REGION_ALIASES: Record<string, string[]> = {
   ],
   cimahi: ["cimahi", "kota cimahi", "cmh"],
   cirebon: ["cirebon", "kota cirebon", "crb"],
+  garut: [
+    "garut",
+    "kabupaten garut",
+    "kab garut",
+    "grt",
+    "tarogong",
+    "limbangan",
+    "malangbong",
+    "kadungora",
+  ],
   jakarta: [
     "jakarta",
     "dki jakarta",

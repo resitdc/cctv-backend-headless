@@ -105,6 +105,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `cianjur` | `kabupaten-cianjur` | Kabupaten Cianjur | [atcs.cianjurkab.go.id](https://atcs.cianjurkab.go.id/) | 72 | Yes (70) | JSON API (`/get-maps`) + Ant Media HLS `.m3u8` |
 | `cimahi` | `kota-cimahi` | Kota Cimahi | [smartcity.cimahikota.go.id/cctv](https://smartcity.cimahikota.go.id/cctv) | 17 | Enriched + Reverse-Geocode Fallback | JSON API (`/api/v1/channels`) + go2rtc live `stream.mp4` |
 | `cirebon` | `kota-cirebon` | Kota Cirebon | [cctv.cirebonkota.go.id](https://cctv.cirebonkota.go.id/) | 23 | Yes (23) | JSON API (`/api/status`) + HLS `/hls/{slug}/index.m3u8` |
+| `garut` | `kabupaten-garut`, `kab-garut` | Kabupaten Garut | [garutkab.go.id/cctv-secondary](https://www.garutkab.go.id/cctv-secondary) | 19 | Yes (19) | JSON API (`/api/cctv`) + Shinobi live fMP4 (`s.mp4`) |
 | `jakarta` | — | DKI Jakarta | [jakcctv.jakarta.go.id](https://jakcctv.jakarta.go.id/) | 52 | Enriched + Reverse-Geocode Fallback | Paginated HTML cards (`/publik/data`) + fMP4 HLS (`/index.fmp4.m3u8`) |
 | `kuningan` | `kabupaten-kuningan`, `kab-kuningan` | Kabupaten Kuningan | [cctv.kuningankab.go.id](https://cctv.kuningankab.go.id/) | 28 | Yes (28) | Server-rendered `camerasData` JSON + HLS `/stream/{slug}/playlist.m3u8` |
 | `sukabumi-kab` | `kabupaten-sukabumi`, `sukabumi` | Kabupaten Sukabumi | [cctv-dishub.sukabumikab.go.id](https://cctv-dishub.sukabumikab.go.id/) | 19 | Yes (19) | Server-rendered `cams` + `data` JS arrays + HLS `/hls/*/stream.m3u8` |
@@ -114,7 +115,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `tasikmalaya` | `kota-tasikmalaya`, `tasik` | Kota Tasikmalaya | [atcs.tasikmalayakota.go.id](https://atcs.tasikmalayakota.go.id/) | 20 | Yes (20) | Server-rendered `var cctv` JSON (Kota + Nasional combined) + HLS `.m3u8` |
 | `tasikmalaya-kab` | `kabupaten-tasikmalaya`, `tasik-kab` | Kabupaten Tasikmalaya | [cctv.tasikmalayakab.go.id](https://cctv.tasikmalayakab.go.id/) | 11 | Yes (7) | Server-rendered Inertia.js `props.cameras` + `/hls/{mediamtx_path}/index.m3u8` |
 
-Total across all 17 regions: **1,014 cameras** (833 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 18 regions: **1,033 cameras** (852 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.
