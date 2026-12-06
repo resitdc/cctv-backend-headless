@@ -5,6 +5,7 @@
     "defaultTtlDays": 7,
     "maxMemoryEntries": 100,
     "regionTtlDays": {
+      "aceh-tengah": 7,
       "asahan": 7,
       "banda-aceh": 7,
       "bandar-lampung": 7,
