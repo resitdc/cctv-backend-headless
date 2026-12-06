@@ -284,6 +284,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.87,
     citySuffix: "Kota Surakarta, Jawa Tengah, Indonesia",
   },
+  {
+    region: "salatiga",
+    minLat: -7.38,
+    maxLat: -7.29,
+    minLng: 110.46,
+    maxLng: 110.55,
+    citySuffix: "Kota Salatiga, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
