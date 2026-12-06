@@ -548,6 +548,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 101.35,
     citySuffix: "Kabupaten Pesisir Selatan, Sumatera Barat, Indonesia",
   },
+  {
+    region: "pekanbaru",
+    minLat: 0.4,
+    maxLat: 0.65,
+    minLng: 101.32,
+    maxLng: 101.6,
+    citySuffix: "Kota Pekanbaru, Riau, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
