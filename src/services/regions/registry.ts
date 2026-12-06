@@ -35,6 +35,7 @@ import tasikmalayaRegionService from "./tasikmalaya";
 import tasikmalayaKabRegionService from "./tasikmalaya-kab";
 import trenggalekRegionService from "./trenggalek";
 import tubanRegionService from "./tuban";
+import wonosoboRegionService from "./wonosobo";
 
 const providers: IRegionProvider[] = [
   bandungRegionService,
@@ -71,6 +72,7 @@ const providers: IRegionProvider[] = [
   tasikmalayaKabRegionService,
   trenggalekRegionService,
   tubanRegionService,
+  wonosoboRegionService,
 ];
 
 const providerMap = new Map<string, IRegionProvider>(
@@ -145,6 +147,9 @@ providerMap.set("tgx", trenggalekRegionService);
 providerMap.set("kabupaten-tuban", tubanRegionService);
 providerMap.set("kab-tuban", tubanRegionService);
 providerMap.set("tbn", tubanRegionService);
+providerMap.set("kabupaten-wonosobo", wonosoboRegionService);
+providerMap.set("kab-wonosobo", wonosoboRegionService);
+providerMap.set("wsb", wonosoboRegionService);
 
 export const getRegionProvider = (regionCode: string): IRegionProvider => {
   const normalized = regionCode.trim().toLowerCase();
@@ -391,5 +396,16 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "palang",
     "merakurak",
     "semanding",
+  ],
+  wonosobo: [
+    "wonosobo",
+    "kabupaten wonosobo",
+    "kab wonosobo",
+    "wsb",
+    "dieng",
+    "kertek",
+    "leksono",
+    "sapuran",
+    "selomerto",
   ],
 };
