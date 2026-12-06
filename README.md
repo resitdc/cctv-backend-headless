@@ -102,11 +102,12 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `bogor` | `kota-bogor` | Kota Bogor | [bsw.kotabogor.go.id/cctv](https://bsw.kotabogor.go.id/cctv) | 128 | Enriched + Reverse-Geocode Fallback | Server-rendered HTML list + lazy detail `/cctv/{id}/detail` resolution |
 | `jakarta` | — | DKI Jakarta | [jakcctv.jakarta.go.id](https://jakcctv.jakarta.go.id/) | 52 | Enriched + Reverse-Geocode Fallback | Paginated HTML cards (`/publik/data`) + fMP4 HLS (`/index.fmp4.m3u8`) |
 | `sumedang` | `kabupaten-sumedang` | Kabupaten Sumedang | [atcs.sumedangkab.go.id/cctv](https://atcs.sumedangkab.go.id/cctv) | 39 | Yes (39) | REST API (`/api/v1/public/cameras`) + standby playlist or on-demand `stream-sessions` with `atcs_public` cookie |
+| `tangerang` | `kota-tangerang` | Kota Tangerang | [sipantau.dpuprkotang.info](https://sipantau.dpuprkotang.info/) | 25 | Yes (25) | DPUPR SIPANTAU JSON API (`/nuxt/posduga`) + go2rtc live `frame.jpeg` / `stream.mp4` |
 | `tangerang-kab` | `kabupaten-tangerang` | Kabupaten Tangerang | [cctv-dishub.tangerangkab.go.id/cctv-map](https://cctv-dishub.tangerangkab.go.id/cctv-map) | 30 | Yes (30) | Server-rendered `leafletMap()` / Livewire JSON + HLS `.m3u8` |
 | `tasikmalaya` | `kota-tasikmalaya`, `tasik` | Kota Tasikmalaya | [atcs.tasikmalayakota.go.id](https://atcs.tasikmalayakota.go.id/) | 20 | Yes (20) | Server-rendered `var cctv` JSON (Kota + Nasional combined) + HLS `.m3u8` |
 | `tasikmalaya-kab` | `kabupaten-tasikmalaya`, `tasik-kab` | Kabupaten Tasikmalaya | [cctv.tasikmalayakab.go.id](https://cctv.tasikmalayakab.go.id/) | 11 | Yes (7) | Server-rendered Inertia.js `props.cameras` + `/hls/{mediamtx_path}/index.m3u8` |
 
-Total across all 9 regions: **798 cameras** (656 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 10 regions: **823 cameras** (681 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.

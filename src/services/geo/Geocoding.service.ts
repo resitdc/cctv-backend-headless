@@ -101,6 +101,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     citySuffix: "Kabupaten Sumedang, Jawa Barat, Indonesia",
   },
   {
+    region: "tangerang",
+    minLat: -6.26,
+    maxLat: -6.1,
+    minLng: 106.56,
+    maxLng: 106.74,
+    citySuffix: "Kota Tangerang, Banten, Indonesia",
+  },
+  {
     region: "tangerang-kab",
     minLat: -6.39,
     maxLat: -6.0,
