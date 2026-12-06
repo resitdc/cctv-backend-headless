@@ -13,6 +13,7 @@ import cirebonRegionService from "./cirebon";
 import garutRegionService from "./garut";
 import gresikRegionService from "./gresik";
 import jakartaRegionService from "./jakarta";
+import jombangRegionService from "./jombang";
 import kediriRegionService from "./kediri";
 import kuninganRegionService from "./kuningan";
 import malangRegionService from "./malang";
@@ -37,6 +38,7 @@ const providers: IRegionProvider[] = [
   garutRegionService,
   gresikRegionService,
   jakartaRegionService,
+  jombangRegionService,
   kediriRegionService,
   kuninganRegionService,
   malangRegionService,
@@ -69,6 +71,9 @@ providerMap.set("kabupaten-garut", garutRegionService);
 providerMap.set("kab-garut", garutRegionService);
 providerMap.set("kabupaten-gresik", gresikRegionService);
 providerMap.set("kab-gresik", gresikRegionService);
+providerMap.set("kabupaten-jombang", jombangRegionService);
+providerMap.set("kab-jombang", jombangRegionService);
+providerMap.set("jbg", jombangRegionService);
 providerMap.set("kota-kediri", kediriRegionService);
 providerMap.set("kdr", kediriRegionService);
 providerMap.set("kabupaten-kuningan", kuninganRegionService);
@@ -196,6 +201,15 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "jaksel",
     "jaktim",
     "jakut",
+  ],
+  jombang: [
+    "jombang",
+    "kabupaten jombang",
+    "kab jombang",
+    "jbg",
+    "mojoagung",
+    "peterongan",
+    "ploso",
   ],
   kediri: ["kediri", "kota kediri", "kdr"],
   kuningan: ["kuningan", "kabupaten kuningan", "kab kuningan", "kng"],
