@@ -6,6 +6,7 @@ import bandungBaratRegionService from "./bandung-barat";
 import bandungKabRegionService from "./bandung-kab";
 import bekasiRegionService from "./bekasi";
 import bogorRegionService from "./bogor";
+import cimahiRegionService from "./cimahi";
 import jakartaRegionService from "./jakarta";
 import sumedangRegionService from "./sumedang";
 import tangerangRegionService from "./tangerang";
@@ -19,6 +20,7 @@ const providers: IRegionProvider[] = [
   bandungKabRegionService,
   bekasiRegionService,
   bogorRegionService,
+  cimahiRegionService,
   jakartaRegionService,
   sumedangRegionService,
   tangerangRegionService,
@@ -38,6 +40,7 @@ providerMap.set("kabupaten-bandung", bandungKabRegionService);
 providerMap.set("kab-bandung", bandungKabRegionService);
 providerMap.set("kota-bekasi", bekasiRegionService);
 providerMap.set("kota-bogor", bogorRegionService);
+providerMap.set("kota-cimahi", cimahiRegionService);
 providerMap.set("kabupaten-sumedang", sumedangRegionService);
 providerMap.set("kota-tangerang", tangerangRegionService);
 providerMap.set("kabupaten-tangerang", tangerangKabRegionService);
@@ -108,6 +111,7 @@ export const REGION_ALIASES: Record<string, string[]> = {
   ],
   bekasi: ["bekasi", "kota bekasi", "bks"],
   bogor: ["bogor", "kota bogor", "bgr"],
+  cimahi: ["cimahi", "kota cimahi", "cmh"],
   jakarta: [
     "jakarta",
     "dki jakarta",
