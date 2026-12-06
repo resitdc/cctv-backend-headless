@@ -68,6 +68,7 @@ import tangerangRegionService from "./tangerang";
 import tangerangKabRegionService from "./tangerang-kab";
 import tasikmalayaRegionService from "./tasikmalaya";
 import tasikmalayaKabRegionService from "./tasikmalaya-kab";
+import temanggungRegionService from "./temanggung";
 import trenggalekRegionService from "./trenggalek";
 import tubanRegionService from "./tuban";
 import tulungagungRegionService from "./tulungagung";
@@ -143,6 +144,7 @@ const providers: IRegionProvider[] = [
   tangerangKabRegionService,
   tasikmalayaRegionService,
   tasikmalayaKabRegionService,
+  temanggungRegionService,
   trenggalekRegionService,
   tubanRegionService,
   tulungagungRegionService,
@@ -329,6 +331,12 @@ providerMap.set("kota-tasikmalaya", tasikmalayaRegionService);
 providerMap.set("tasik", tasikmalayaRegionService);
 providerMap.set("kabupaten-tasikmalaya", tasikmalayaKabRegionService);
 providerMap.set("tasik-kab", tasikmalayaKabRegionService);
+providerMap.set("kabupaten-temanggung", temanggungRegionService);
+providerMap.set("kab-temanggung", temanggungRegionService);
+providerMap.set("tmg", temanggungRegionService);
+providerMap.set("citywatch-temanggung", temanggungRegionService);
+providerMap.set("parakan", temanggungRegionService);
+providerMap.set("ngadirejo", temanggungRegionService);
 providerMap.set("kabupaten-trenggalek", trenggalekRegionService);
 providerMap.set("kab-trenggalek", trenggalekRegionService);
 providerMap.set("tgx", trenggalekRegionService);
@@ -953,6 +961,18 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "kab tasikmalaya",
     "tasik kab",
     "singaparna",
+  ],
+  temanggung: [
+    "temanggung",
+    "kabupaten temanggung",
+    "kab temanggung",
+    "tmg",
+    "parakan",
+    "ngadirejo",
+    "kranggan",
+    "pringsurat",
+    "kaloran",
+    "kedu",
   ],
   trenggalek: [
     "trenggalek",

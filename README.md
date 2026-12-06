@@ -163,6 +163,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `tangerang-kab` | `kabupaten-tangerang` | Kabupaten Tangerang | [cctv-dishub.tangerangkab.go.id/cctv-map](https://cctv-dishub.tangerangkab.go.id/cctv-map) | 30 | Yes (30) | Server-rendered `leafletMap()` / Livewire JSON + HLS `.m3u8` |
 | `tasikmalaya` | `kota-tasikmalaya`, `tasik` | Kota Tasikmalaya | [atcs.tasikmalayakota.go.id](https://atcs.tasikmalayakota.go.id/) | 20 | Yes (20) | Server-rendered `var cctv` JSON (Kota + Nasional combined) + HLS `.m3u8` |
 | `tasikmalaya-kab` | `kabupaten-tasikmalaya`, `tasik-kab` | Kabupaten Tasikmalaya | [cctv.tasikmalayakab.go.id](https://cctv.tasikmalayakab.go.id/) | 11 | Yes (7) | Server-rendered Inertia.js `props.cameras` + `/hls/{mediamtx_path}/index.m3u8` |
+| `temanggung` | `kabupaten-temanggung`, `kab-temanggung`, `tmg`, `citywatch-temanggung`, `parakan`, `ngadirejo` | Kabupaten Temanggung | [cctv.temanggungkab.go.id](https://cctv.temanggungkab.go.id/) | 27 | Yes (27) | CityWatch JSON API (`/api/public/map`) + MediaMTX LL-HLS fMP4 (`/stream/hls/{id}/index.m3u8`) |
 | `trenggalek` | `kabupaten-trenggalek`, `kab-trenggalek`, `tgx` | Kabupaten Trenggalek | [tgxportal.trenggalekkab.go.id/cctv](https://tgxportal.trenggalekkab.go.id/cctv) | 19 | Enriched + Reverse-Geocode Fallback | Verified Wowza SMIL HLS catalog (`stream.trenggalekkab.go.id/live/smil:*.smil/playlist.m3u8`) |
 | `tuban` | `kabupaten-tuban`, `kab-tuban`, `tbn` | Kabupaten Tuban | [cctv.tubankab.go.id](https://cctv.tubankab.go.id/) | 25 | Yes (25) | GeoJSON API (`/api/geometries`) + tokenized HLS proxy (`/api/stream-token/{id}`) |
 | `tulungagung` | `kabupaten-tulungagung`, `kab-tulungagung`, `tlg` | Kabupaten Tulungagung | [cctvdishub.tulungagung.go.id](https://cctvdishub.tulungagung.go.id/) | 75 | Enriched + Reverse-Geocode Fallback | Public sitemap (`/sitemap.xml`) + go2rtc fMP4 HLS (`/api/stream.m3u8?src={id}`) |
@@ -170,7 +171,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `wonosobo` | `kabupaten-wonosobo`, `kab-wonosobo`, `wsb` | Kabupaten Wonosobo | [cctv.wonosobokab.go.id](https://cctv.wonosobokab.go.id/) | 43 | Yes (43) | Paginated REST API (`/api/cctvs`) + tokenized Restreamer HLS (`.m3u8`/`.ts`) |
 | `yogyakarta` | `kota-yogyakarta`, `jogja`, `kota-jogja`, `yogya`, `jogjakota`, `yk` | Kota Yogyakarta | [cctv.jogjakota.go.id](https://cctv.jogjakota.go.id/) | 152 | Yes (152) | XHR JSON API (`/home/getdata`) + Wowza HLS (`.m3u8`) |
 
-Total across all 73 regions: **7,414 cameras** (6,536 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 74 regions: **7,441 cameras** (6,563 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.
