@@ -476,6 +476,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 109.78,
     citySuffix: "Kabupaten Pekalongan, Jawa Tengah, Indonesia",
   },
+  {
+    region: "banyumas",
+    minLat: -7.64,
+    maxLat: -7.24,
+    minLng: 108.92,
+    maxLng: 109.42,
+    citySuffix: "Kabupaten Banyumas, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
