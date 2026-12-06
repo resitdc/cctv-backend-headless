@@ -340,6 +340,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 111.22,
     citySuffix: "Kabupaten Karanganyar, Jawa Tengah, Indonesia",
   },
+  {
+    region: "sukoharjo",
+    minLat: -7.83,
+    maxLat: -7.52,
+    minLng: 110.7,
+    maxLng: 110.97,
+    citySuffix: "Kabupaten Sukoharjo, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
