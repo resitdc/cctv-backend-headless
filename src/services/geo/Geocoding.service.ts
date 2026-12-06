@@ -508,6 +508,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 104.88,
     citySuffix: "Kota Palembang, Sumatera Selatan, Indonesia",
   },
+  {
+    region: "bukittinggi",
+    minLat: -0.35,
+    maxLat: -0.25,
+    minLng: 100.32,
+    maxLng: 100.42,
+    citySuffix: "Kota Bukittinggi, Sumatera Barat, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
