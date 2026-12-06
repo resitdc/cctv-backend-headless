@@ -716,6 +716,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 108.05,
     citySuffix: "Jawa Barat, Indonesia",
   },
+  {
+    region: "bbws-c3",
+    minLat: -6.85,
+    maxLat: -5.9,
+    minLng: 105.55,
+    maxLng: 106.55,
+    citySuffix: "Provinsi Banten, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
