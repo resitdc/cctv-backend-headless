@@ -604,6 +604,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 111.58,
     citySuffix: "Kota Madiun, Jawa Timur, Indonesia",
   },
+  {
+    region: "magetan",
+    minLat: -7.82,
+    maxLat: -7.5,
+    minLng: 111.15,
+    maxLng: 111.52,
+    citySuffix: "Kabupaten Magetan, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
