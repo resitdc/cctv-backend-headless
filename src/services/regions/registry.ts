@@ -14,6 +14,7 @@ import bekasiRegionService from "./bekasi";
 import bogorRegionService from "./bogor";
 import bondowosoRegionService from "./bondowoso";
 import boyolaliRegionService from "./boyolali";
+import bpjtTolRegionService from "./bpjt-tol";
 import bukittinggiRegionService from "./bukittinggi";
 import ciamisRegionService from "./ciamis";
 import cianjurRegionService from "./cianjur";
@@ -84,6 +85,7 @@ const providers: IRegionProvider[] = [
   bogorRegionService,
   bondowosoRegionService,
   boyolaliRegionService,
+  bpjtTolRegionService,
   bukittinggiRegionService,
   ciamisRegionService,
   cianjurRegionService,
@@ -181,6 +183,11 @@ providerMap.set("bws", bondowosoRegionService);
 providerMap.set("kabupaten-boyolali", boyolaliRegionService);
 providerMap.set("kab-boyolali", boyolaliRegionService);
 providerMap.set("byl", boyolaliRegionService);
+providerMap.set("tol", bpjtTolRegionService);
+providerMap.set("jalan-tol", bpjtTolRegionService);
+providerMap.set("bpjt", bpjtTolRegionService);
+providerMap.set("trans-sumatera", bpjtTolRegionService);
+providerMap.set("trans-jawa", bpjtTolRegionService);
 providerMap.set("kota-bukittinggi", bukittinggiRegionService);
 providerMap.set("bkt", bukittinggiRegionService);
 providerMap.set("kabupaten-ciamis", ciamisRegionService);
@@ -470,6 +477,23 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "ampel",
     "cepogo",
     "simo",
+  ],
+  "bpjt-tol": [
+    "tol",
+    "jalan tol",
+    "bpjt",
+    "trans sumatera",
+    "trans jawa",
+    "palindra",
+    "bakauheni",
+    "terbanggi besar",
+    "pekanbaru dumai",
+    "kuala tanjung",
+    "tebing tinggi",
+    "pejagan pemalang",
+    "serpong balaraja",
+    "bocimi",
+    "cibitung cilincing",
   ],
   bukittinggi: [
     "bukittinggi",
