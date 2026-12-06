@@ -660,6 +660,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 103.69,
     citySuffix: "Kota Jambi, Jambi, Indonesia",
   },
+  {
+    region: "bengkulu",
+    minLat: -3.93,
+    maxLat: -3.72,
+    minLng: 102.22,
+    maxLng: 102.38,
+    citySuffix: "Kota Bengkulu, Bengkulu, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
