@@ -117,6 +117,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `boyolali` | `kabupaten-boyolali`, `kab-boyolali`, `byl` | Kabupaten Boyolali | [pantau.boyolali.go.id](https://pantau.boyolali.go.id/) | 78 | Yes (78) | JSON API (`/page/device_list`) + Shinobi HLS `.m3u8` / fMP4 |
 | `bpjt-tol` | `tol`, `jalan-tol`, `bpjt`, `trans-sumatera`, `trans-jawa` | BPJT Jalan Tol Nasional | [bpjt.pu.go.id/cctv](https://bpjt.pu.go.id/cctv/) | 1,288 | Yes (1,159) | Server-rendered `allStreams` JSON (82 toll corridors across Sumatra, Java, Kalimantan, Sulawesi) + BUJT HLS `.m3u8` |
 | `bukittinggi` | `kota-bukittinggi`, `bkt` | Kota Bukittinggi | [cctv.bukittinggikota.go.id](https://cctv.bukittinggikota.go.id/) | 47 | Yes (47) | JSON API (`hls.bukittinggikota.go.id/api/get-list-camera`) + Shinobi HLS `.m3u8` |
+| `bws-sumatera-5` | `bws-sum5`, `padang-pariaman`, `kabupaten-padang-pariaman`, `kab-padang-pariaman`, `batang-anai` | BWS Sumatera V (Sumatera Barat) | [hkasumatera5.higertech.com](https://hkasumatera5.higertech.com/) | 4 | Yes (4) | BWS Sumatera V JSON API (`/Home/cctvs/all`, HTTP 200 filtered) + live-updating Flooducation hydrological snapshots |
 | `ciamis` | `kabupaten-ciamis`, `kab-ciamis` | Kabupaten Ciamis | [atcs.ciamiskab.go.id](https://atcs.ciamiskab.go.id/) | 20 | Enriched + Reverse-Geocode Fallback | Server-rendered HTML cards + Ant Media HLS `.m3u8` |
 | `cianjur` | `kabupaten-cianjur` | Kabupaten Cianjur | [atcs.cianjurkab.go.id](https://atcs.cianjurkab.go.id/) | 72 | Yes (70) | JSON API (`/get-maps`) + Ant Media HLS `.m3u8` |
 | `cimahi` | `kota-cimahi` | Kota Cimahi | [smartcity.cimahikota.go.id/cctv](https://smartcity.cimahikota.go.id/cctv) | 17 | Enriched + Reverse-Geocode Fallback | JSON API (`/api/v1/channels`) + go2rtc live `stream.mp4` |
@@ -178,7 +179,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `wonosobo` | `kabupaten-wonosobo`, `kab-wonosobo`, `wsb` | Kabupaten Wonosobo | [cctv.wonosobokab.go.id](https://cctv.wonosobokab.go.id/) | 43 | Yes (43) | Paginated REST API (`/api/cctvs`) + tokenized Restreamer HLS (`.m3u8`/`.ts`) |
 | `yogyakarta` | `kota-yogyakarta`, `jogja`, `kota-jogja`, `yogya`, `jogjakota`, `yk` | Kota Yogyakarta | [cctv.jogjakota.go.id](https://cctv.jogjakota.go.id/) | 152 | Yes (152) | XHR JSON API (`/home/getdata`) + Wowza HLS (`.m3u8`) |
 
-Total across all 81 regions: **7,603 cameras** (6,723 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 82 regions: **7,607 cameras** (6,727 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.
