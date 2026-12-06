@@ -13,6 +13,7 @@ import cianjurRegionService from "./cianjur";
 import cimahiRegionService from "./cimahi";
 import cirebonRegionService from "./cirebon";
 import demakRegionService from "./demak";
+import denpasarRegionService from "./denpasar";
 import garutRegionService from "./garut";
 import gresikRegionService from "./gresik";
 import jakartaRegionService from "./jakarta";
@@ -58,6 +59,7 @@ const providers: IRegionProvider[] = [
   cimahiRegionService,
   cirebonRegionService,
   demakRegionService,
+  denpasarRegionService,
   garutRegionService,
   gresikRegionService,
   jakartaRegionService,
@@ -116,6 +118,9 @@ providerMap.set("kota-cirebon", cirebonRegionService);
 providerMap.set("kabupaten-demak", demakRegionService);
 providerMap.set("kab-demak", demakRegionService);
 providerMap.set("dmk", demakRegionService);
+providerMap.set("kota-denpasar", denpasarRegionService);
+providerMap.set("dps", denpasarRegionService);
+providerMap.set("bali", denpasarRegionService);
 providerMap.set("kabupaten-garut", garutRegionService);
 providerMap.set("kab-garut", garutRegionService);
 providerMap.set("kabupaten-gresik", gresikRegionService);
@@ -299,6 +304,18 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "karanganyar demak",
     "guntur",
     "wedung",
+  ],
+  denpasar: [
+    "denpasar",
+    "kota denpasar",
+    "dps",
+    "bali",
+    "sanur",
+    "renon",
+    "teuku umar",
+    "gatot subroto denpasar",
+    "sesetan",
+    "pemogan",
   ],
   garut: [
     "garut",
