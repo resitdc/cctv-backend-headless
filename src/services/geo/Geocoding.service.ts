@@ -644,6 +644,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 95.4,
     citySuffix: "Kota Banda Aceh, Aceh, Indonesia",
   },
+  {
+    region: "aceh-tengah",
+    minLat: 4.35,
+    maxLat: 4.85,
+    minLng: 96.55,
+    maxLng: 97.25,
+    citySuffix: "Kabupaten Aceh Tengah, Aceh, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =

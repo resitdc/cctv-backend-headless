@@ -1,6 +1,7 @@
 import { RegionInfo } from "@dataTypes/cctv.types";
 import { NotFoundError } from "@utils/errors";
 import { IRegionProvider } from "./base/RegionProvider.interface";
+import acehTengahRegionService from "./aceh-tengah";
 import asahanRegionService from "./asahan";
 import bandaAcehRegionService from "./banda-aceh";
 import bandarLampungRegionService from "./bandar-lampung";
@@ -79,6 +80,7 @@ import wonosoboRegionService from "./wonosobo";
 import yogyakartaRegionService from "./yogyakarta";
 
 const providers: IRegionProvider[] = [
+  acehTengahRegionService,
   asahanRegionService,
   bandaAcehRegionService,
   bandarLampungRegionService,
@@ -162,6 +164,13 @@ const providerMap = new Map<string, IRegionProvider>(
 );
 
 // Convenience aliases for region URLs while keeping canonical listRegions() clean.
+providerMap.set("kabupaten-aceh-tengah", acehTengahRegionService);
+providerMap.set("kab-aceh-tengah", acehTengahRegionService);
+providerMap.set("acehtengah", acehTengahRegionService);
+providerMap.set("takengon", acehTengahRegionService);
+providerMap.set("pematang", acehTengahRegionService);
+providerMap.set("gayo", acehTengahRegionService);
+providerMap.set("atg", acehTengahRegionService);
 providerMap.set("kabupaten-asahan", asahanRegionService);
 providerMap.set("kab-asahan", asahanRegionService);
 providerMap.set("kisaran", asahanRegionService);
@@ -414,6 +423,18 @@ export const resolveRegionProviders = (
 };
 
 export const REGION_ALIASES: Record<string, string[]> = {
+  "aceh-tengah": [
+    "aceh tengah",
+    "kabupaten aceh tengah",
+    "kab aceh tengah",
+    "acehtengah",
+    "takengon",
+    "pematang",
+    "gayo",
+    "laut tawar",
+    "paya ilang",
+    "atg",
+  ],
   asahan: [
     "asahan",
     "kabupaten asahan",
