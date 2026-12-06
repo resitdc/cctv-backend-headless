@@ -428,6 +428,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 114.22,
     citySuffix: "Kabupaten Bondowoso, Jawa Timur, Indonesia",
   },
+  {
+    region: "sampang",
+    minLat: -7.27,
+    maxLat: -6.88,
+    minLng: 113.13,
+    maxLng: 113.53,
+    citySuffix: "Kabupaten Sampang, Jawa Timur, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
