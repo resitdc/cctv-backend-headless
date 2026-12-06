@@ -652,6 +652,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 97.25,
     citySuffix: "Kabupaten Aceh Tengah, Aceh, Indonesia",
   },
+  {
+    region: "jambi",
+    minLat: -1.7,
+    maxLat: -1.53,
+    minLng: 103.52,
+    maxLng: 103.69,
+    citySuffix: "Kota Jambi, Jambi, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
