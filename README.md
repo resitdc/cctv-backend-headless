@@ -113,6 +113,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `kuningan` | `kabupaten-kuningan`, `kab-kuningan` | Kabupaten Kuningan | [cctv.kuningankab.go.id](https://cctv.kuningankab.go.id/) | 28 | Yes (28) | Server-rendered `camerasData` JSON + HLS `/stream/{slug}/playlist.m3u8` |
 | `malang` | `kota-malang`, `mlg` | Kota Malang | [cctv.malangkota.go.id](https://cctv.malangkota.go.id/sebaran-cctv) | 250 | Yes (250) | Cookie-bootstrapped JSON API (`POST /api/v2/get-cameras`) + cookie/referer-gated Ant Media HLS `.m3u8` |
 | `mojokerto-kab` | `kabupaten-mojokerto`, `kab-mojokerto`, `mojokerto` | Kabupaten Mojokerto | [dishubcctv.mojokertokab.go.id](https://dishubcctv.mojokertokab.go.id/) | 38 | Yes (38) | JSON API (`/api/master/perangkat/all-cctv`) + live FLV over WebSocket (`wss://`) |
+| `situbondo` | `kabupaten-situbondo`, `kab-situbondo`, `stb` | Kabupaten Situbondo | [cctv.situbondokab.go.id](https://cctv.situbondokab.go.id/) | 31 | Yes (31) | Server-rendered `kameraList` JSON + tokenized MediaMTX LL-HLS (fMP4) |
 | `sukabumi-kab` | `kabupaten-sukabumi`, `sukabumi` | Kabupaten Sukabumi | [cctv-dishub.sukabumikab.go.id](https://cctv-dishub.sukabumikab.go.id/) | 19 | Yes (19) | Server-rendered `cams` + `data` JS arrays + HLS `/hls/*/stream.m3u8` |
 | `sumedang` | `kabupaten-sumedang` | Kabupaten Sumedang | [atcs.sumedangkab.go.id/cctv](https://atcs.sumedangkab.go.id/cctv) | 39 | Yes (39) | REST API (`/api/v1/public/cameras`) + standby playlist or on-demand `stream-sessions` with `atcs_public` cookie |
 | `tangerang` | `kota-tangerang` | Kota Tangerang | [sipantau.dpuprkotang.info](https://sipantau.dpuprkotang.info/) | 25 | Yes (25) | DPUPR SIPANTAU JSON API (`/nuxt/posduga`) + go2rtc live `frame.jpeg` / `stream.mp4` |
@@ -120,7 +121,7 @@ All regions share the exact same unified API endpoints (`/api/v1/cctv/:region/..
 | `tasikmalaya` | `kota-tasikmalaya`, `tasik` | Kota Tasikmalaya | [atcs.tasikmalayakota.go.id](https://atcs.tasikmalayakota.go.id/) | 20 | Yes (20) | Server-rendered `var cctv` JSON (Kota + Nasional combined) + HLS `.m3u8` |
 | `tasikmalaya-kab` | `kabupaten-tasikmalaya`, `tasik-kab` | Kabupaten Tasikmalaya | [cctv.tasikmalayakab.go.id](https://cctv.tasikmalayakab.go.id/) | 11 | Yes (7) | Server-rendered Inertia.js `props.cameras` + `/hls/{mediamtx_path}/index.m3u8` |
 
-Total across all 23 regions: **1,498 cameras** (1,300 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
+Total across all 24 regions: **1,529 cameras** (1,331 with native coordinates; availability of individual streams depends on each municipality's upstream camera status).
 
 > [!NOTE]
 > Every region provider forwards browser-like `Referer` and `Origin` headers matching its official source website for both metadata discovery and `ffmpeg` HLS segment requests.

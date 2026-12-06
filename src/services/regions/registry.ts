@@ -18,6 +18,7 @@ import kediriRegionService from "./kediri";
 import kuninganRegionService from "./kuningan";
 import malangRegionService from "./malang";
 import mojokertoKabRegionService from "./mojokerto-kab";
+import situbondoRegionService from "./situbondo";
 import sukabumiKabRegionService from "./sukabumi-kab";
 import sumedangRegionService from "./sumedang";
 import tangerangRegionService from "./tangerang";
@@ -43,6 +44,7 @@ const providers: IRegionProvider[] = [
   kuninganRegionService,
   malangRegionService,
   mojokertoKabRegionService,
+  situbondoRegionService,
   sukabumiKabRegionService,
   sumedangRegionService,
   tangerangRegionService,
@@ -83,6 +85,9 @@ providerMap.set("mlg", malangRegionService);
 providerMap.set("kabupaten-mojokerto", mojokertoKabRegionService);
 providerMap.set("kab-mojokerto", mojokertoKabRegionService);
 providerMap.set("mojokerto", mojokertoKabRegionService);
+providerMap.set("kabupaten-situbondo", situbondoRegionService);
+providerMap.set("kab-situbondo", situbondoRegionService);
+providerMap.set("stb", situbondoRegionService);
 providerMap.set("kabupaten-sukabumi", sukabumiKabRegionService);
 providerMap.set("sukabumi", sukabumiKabRegionService);
 providerMap.set("kabupaten-sumedang", sumedangRegionService);
@@ -233,6 +238,15 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "mojosari",
     "sooko",
     "trowulan",
+  ],
+  situbondo: [
+    "situbondo",
+    "kabupaten situbondo",
+    "kab situbondo",
+    "stb",
+    "besuki",
+    "panarukan",
+    "asembagus",
   ],
   sumedang: ["sumedang", "kabupaten sumedang", "kab sumedang", "jatinangor"],
   "sukabumi-kab": [
