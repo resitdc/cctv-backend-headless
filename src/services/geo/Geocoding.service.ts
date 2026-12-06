@@ -117,6 +117,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     citySuffix: "Kota Cirebon, Jawa Barat, Indonesia",
   },
   {
+    region: "kuningan",
+    minLat: -7.15,
+    maxLat: -6.78,
+    minLng: 108.35,
+    maxLng: 108.78,
+    citySuffix: "Kabupaten Kuningan, Jawa Barat, Indonesia",
+  },
+  {
     region: "bandung-barat",
     minLat: -7.12,
     maxLat: -6.68,
