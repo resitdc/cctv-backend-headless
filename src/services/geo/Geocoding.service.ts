@@ -372,6 +372,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 110.85,
     citySuffix: "Kabupaten Demak, Jawa Tengah, Indonesia",
   },
+  {
+    region: "kendal",
+    minLat: -7.23,
+    maxLat: -6.86,
+    minLng: 109.93,
+    maxLng: 110.35,
+    citySuffix: "Kabupaten Kendal, Jawa Tengah, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
