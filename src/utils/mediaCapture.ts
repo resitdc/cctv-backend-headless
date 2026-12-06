@@ -218,10 +218,11 @@ export const captureStreamClip = async ({
   return withTempFile("mp4", async (outputPath) => {
     const args = buildInputArgs(streamUrl, headers, timeoutMs, liveStartIndex);
 
-    // Never upscale SD cameras; cleanly cap HD with Lanczos and guarantee even dimensions for yuv420p.
+    // Reset live stream PTS to zero (fixes MediaMTX/non-zero-PTS HLS streams where `-t` otherwise encodes 0 frames),
+    // never upscale SD cameras, cleanly cap HD with Lanczos, and guarantee even dimensions for yuv420p.
     args.push(
       "-vf",
-      `scale='min(iw,${maxWidth})':-2:flags=lanczos,scale=trunc(iw/2)*2:trunc(ih/2)*2`
+      `setpts=PTS-STARTPTS,scale='min(iw,${maxWidth})':-2:flags=lanczos,scale=trunc(iw/2)*2:trunc(ih/2)*2`
     );
 
     args.push(
@@ -342,7 +343,7 @@ export const captureBufferedClip = async ({
       "-i",
       inputPath,
       "-vf",
-      `scale='min(iw,${maxWidth})':-2:flags=lanczos,scale=trunc(iw/2)*2:trunc(ih/2)*2`,
+      `setpts=PTS-STARTPTS,scale='min(iw,${maxWidth})':-2:flags=lanczos,scale=trunc(iw/2)*2:trunc(ih/2)*2`,
       "-t",
       String(durationSeconds),
       "-c:v",
