@@ -532,6 +532,14 @@ export const REGION_BOUNDS: RegionBounds[] = [
     maxLng: 100.7,
     citySuffix: "Kota Solok, Sumatera Barat, Indonesia",
   },
+  {
+    region: "padang-panjang",
+    minLat: -0.5,
+    maxLat: -0.43,
+    minLng: 100.37,
+    maxLng: 100.46,
+    citySuffix: "Kota Padang Panjang, Sumatera Barat, Indonesia",
+  },
 ];
 
 const NOMINATIM_BASE =
