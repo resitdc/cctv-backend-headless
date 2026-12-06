@@ -38,6 +38,7 @@ import klatenRegionService from "./klaten";
 import kuninganRegionService from "./kuningan";
 import madiunRegionService from "./madiun";
 import magelangRegionService from "./magelang";
+import magetanRegionService from "./magetan";
 import malangRegionService from "./malang";
 import metroRegionService from "./metro";
 import mojokertoKabRegionService from "./mojokerto-kab";
@@ -111,6 +112,7 @@ const providers: IRegionProvider[] = [
   kuninganRegionService,
   madiunRegionService,
   magelangRegionService,
+  magetanRegionService,
   malangRegionService,
   metroRegionService,
   mojokertoKabRegionService,
@@ -247,6 +249,10 @@ providerMap.set("kota-madiun", madiunRegionService);
 providerMap.set("mdn", madiunRegionService);
 providerMap.set("kota-magelang", magelangRegionService);
 providerMap.set("mgl", magelangRegionService);
+providerMap.set("kabupaten-magetan", magetanRegionService);
+providerMap.set("kab-magetan", magetanRegionService);
+providerMap.set("mgt", magetanRegionService);
+providerMap.set("sarangan", magetanRegionService);
 providerMap.set("kota-malang", malangRegionService);
 providerMap.set("mlg", malangRegionService);
 providerMap.set("kota-metro", metroRegionService);
@@ -686,6 +692,17 @@ export const REGION_ALIASES: Record<string, string[]> = {
     "tuguran",
     "cacaban",
     "tidar",
+  ],
+  magetan: [
+    "magetan",
+    "kabupaten magetan",
+    "kab magetan",
+    "mgt",
+    "sarangan",
+    "telaga sarangan",
+    "plaosan",
+    "panekan",
+    "maospati",
   ],
   malang: [
     "malang",
